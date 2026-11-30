@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Report *EÜR* (Anlage EÜR) by payment date, with the lines and Kennziffern of the form, section and sum
+  rows, filters for company, fiscal year, period (year, quarters, months) and date range, drill-down to the
+  bookings behind each line, and a list of warnings.
+- Report *EÜR Buchungen*: every booking behind a line (date, voucher, invoice, account, amount).
+- Cash-basis engine on the General Ledger: invoice amounts are counted pro rata with each payment, in the
+  month of the payment. Handles partial payments, one payment for several invoices and credit notes,
+  refunds, Skonto (journal entry or payment deduction), bank fees and exchange differences. Depreciation
+  counts at its posting date. Unmapped accounts, payments without invoice, payments on opening invoices and
+  journal entries without payment are listed as warnings and never dropped silently.
+- DocTypes *EUER Line* (65 shipped lines) and *EUER Account Mapping* (account to line, per company), with
+  default mapping for companies on the SKR03 chart of accounts. The defaults are applied once per company;
+  `ensure_default_mapping(company, force=True)` adds missing rows again.
+- Report *USt-Jahreserklärung* with the Kennzahlen of the form USt 2 A 2024/2025, on Ist or Soll basis, with
+  an input for the Vorauszahlungssoll. *EUER Settings* holds the tax accounts (SKR03 defaults), the income
+  accounts without VAT and the Soll-Versteuerung switch.
+- Report *Anlageverzeichnis (AVEÜR)* from ERPNext assets and their depreciation, with the personal asset
+  register (Anlagespiegel). Custom fields *AVEÜR Group* on Asset Category and *Electric / Hybrid Vehicle*
+  on Asset.
+- Workspace and sidebar "EÜR".
+- German translation and a German guide (`docs/anleitung-de.md`).
+- CI: ruff and the server test suite on every push and pull request.
+
+### Known limits
+
+- The USt-Jahreserklärung does not cover Kz 877/878 (other § 13b cases) and Kz 157 (0 % supplies). § 13b
+  assumes 19 %. Mixed cases on one invoice are split by a simple rule. The Kennzahlen must be compared with
+  the WISO / ELSTER form.
+- Only SKR03 is mapped by default, SKR04 is not.
+- Special depreciation (Sonder-AfA) needs an account 4850 of type Depreciation, mapped to line 34.
