@@ -146,7 +146,9 @@ SKR03_TAX_ACCOUNTS = {
 	"1572": "EU-Erwerb Vorsteuer",
 	"1787": "13b USt",
 	"1577": "13b Vorsteuer",
+	"1588": "EUSt",
 	"1780": "USt-Vorauszahlung",
+	"1790": "USt-Abschlusszahlung",
 }
 TAX_MARKER = "euer_default_tax_accounts_applied"
 

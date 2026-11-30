@@ -36,11 +36,6 @@ def tax7(sales=True):
 	]
 
 
-def vat(y, **extra):
-	_, rows, message, _, summary, _ = vat_report(filters(y, **extra))
-	return {r["label"]: (r["base"], r["tax"]) for r in rows}, message, summary
-
-
 class TestReports(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
@@ -129,24 +124,202 @@ class TestReports(IntegrationTestCase):
 		self.assertIn("Ausgang", message)
 
 	def test_vat_ist(self):
-		values, message, summary = vat(2041, basis="Ist")
-		self.assertEqual(values["Umsätze zum Steuersatz von 19 %"], (100, 19))
-		self.assertEqual(values["Umsätze zum Steuersatz von 7 %"], (50, 3.5))
-		self.assertEqual(values["Vorsteuer aus Rechnungen anderer Unternehmer"][1], 38)
-		self.assertEqual(values["Umsatzsteuer gesamt"][1], 22.5)
-		self.assertEqual(values["Umsatzsteuer-Zahllast (negativ: Erstattung)"][1], -15.5)
-		self.assertEqual(values["abzüglich geleistete Vorauszahlungen"][1], -10)
-		self.assertEqual(values["Verbleibender Betrag (negativ: Erstattung)"][1], -25.5)
-		self.assertEqual(summary[0]["value"], -25.5)
-		self.assertIn("Ist", message)
+		_, rows, message, _, summary, _ = vat_report(filters(2041, basis="Ist"))
+		kz = by_kz(rows)
+		self.assertEqual(kz["177"], (100, 19))
+		self.assertEqual(kz["275"], (50, 3.5))
+		self.assertEqual(kz["320"][1], 38)
+		self.assertEqual(kz["816"][1], -15.5)
+		self.assertEqual(kz["820"][1], -15.5)  # 1780 payments are not deducted
+		self.assertEqual(kz["133"], (None, None))
+		self.assertIn("2 eintragen", next(r["label"] for r in rows if r["kennzahl"] == "133"))
+		info = {r["label"]: r["tax"] for r in rows}
+		self.assertEqual(info["Im Zeitraum gebuchte USt-Vorauszahlungen"], 10)
+		self.assertEqual(summary[0]["value"], -15.5)
+		self.assertIn("USt 2 A", message)
+		self.assertNotIn("81", kz)
+		self.assertNotIn("66", kz)
 		# 2042: the invoice is unpaid
-		values, *_ = vat(2042, basis="Ist")
-		self.assertEqual(values["Umsätze zum Steuersatz von 19 %"], (0, 0))
+		self.assertEqual(by_kz(vat_report(filters(2042, basis="Ist"))[1])["177"], (0, 0))
+
+	def test_prepayment_soll(self):
+		_, rows, *_ = vat_report(filters(2041, basis="Ist", prepayment_soll=20))
+		self.assertEqual(by_kz(rows)["820"][1], -35.5)
+		self.assertEqual(next(r["tax"] for r in rows if r["label"] == "abzüglich Vorauszahlungssoll"), -20)
 
 	def test_vat_soll(self):
-		values, message, _ = vat(2042, basis="Soll")
-		self.assertEqual(values["Umsätze zum Steuersatz von 19 %"], (100, 19))
+		_, rows, message, *_ = vat_report(filters(2042, basis="Soll"))
+		self.assertEqual(by_kz(rows)["177"], (100, 19))
+		self.assertIn("1 eintragen", next(r["label"] for r in rows if r["kennzahl"] == "133"))
 		self.assertIn("Soll", message)
-		values, *_ = vat(2041, basis="Soll")
-		self.assertEqual(values["Umsätze zum Steuersatz von 7 %"], (50, 3.5))
-		self.assertEqual(values["Vorsteuer aus Rechnungen anderer Unternehmer"][1], 38)
+		kz = by_kz(vat_report(filters(2041, basis="Soll"))[1])
+		self.assertEqual((kz["275"], kz["320"][1]), ((50, 3.5), 38))
+
+
+def tax_account(number, name):
+	"""A tax account of the test company (created next to 1576 / 1776 when the chart lacks it)."""
+	if not acc(number):
+		sibling = acc("1576" if number.startswith("15") else "1776")
+		frappe.get_doc(
+			{
+				"doctype": "Account",
+				"company": COMPANY,
+				"account_name": name,
+				"account_number": number,
+				"parent_account": frappe.db.get_value("Account", sibling, "parent_account"),
+				"account_type": "Tax",
+			}
+		).insert(ignore_permissions=True)
+	return acc(number)
+
+
+def income_account(number, name):
+	if not acc(number):
+		frappe.get_doc(
+			{
+				"doctype": "Account",
+				"company": COMPANY,
+				"account_name": name,
+				"account_number": number,
+				"parent_account": frappe.db.get_value("Account", acc("8400"), "parent_account"),
+				"root_type": "Income",
+				"report_type": "Profit and Loss",
+			}
+		).insert(ignore_permissions=True)
+	return acc(number)
+
+
+def ptax(number, rate=None, amount=None, deduct=False):
+	return {
+		"charge_type": "Actual" if amount is not None else "On Net Total",
+		"account_head": acc(number),
+		"rate": rate or 0,
+		"tax_amount": amount or 0,
+		"description": number,
+		"cost_center": cost_center(COMPANY),
+		"category": "Total",
+		"add_deduct_tax": "Deduct" if deduct else "Add",
+	}
+
+
+def item(net, account, code="EUER Test Item"):
+	if not frappe.db.exists("Item", code):
+		doc = frappe.copy_doc(frappe.get_doc("Item", "EUER Test Item"))
+		doc.item_code = doc.item_name = code
+		doc.insert(ignore_permissions=True)
+	return {
+		"item_code": code,
+		"qty": 1,
+		"rate": net,
+		"income_account" if account.startswith("8") else "expense_account": acc(account),
+		"cost_center": cost_center(COMPANY),
+	}
+
+
+def by_kz(rows):
+	return {r["kennzahl"]: (r["base"], r["tax"]) for r in rows if r["kennzahl"]}
+
+
+class TestVatReturn(IntegrationTestCase):
+	"""Annual return figures (USt 2 A Kennzahlen). Postings in 2043, 2045, 2046."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		make_company()
+		setup_masters()
+		bank()
+		for number, name in (
+			("1774", "USt innergem. Erwerb 19"),
+			("1574", "Vorsteuer innergem. Erwerb 19"),
+			("1787", "USt 13b"),
+			("1577", "Vorsteuer 13b"),
+			("1588", "Einfuhrumsatzsteuer"),
+		):
+			tax_account(number, name)
+		ensure_default_tax_accounts(COMPANY, force=True)
+		tax_account("1579", "Sonstige Steuer")  # created after the defaults: no kind
+		igl = income_account("8125", "Steuerfreie igL")
+		income_account("8120", "Steuerfreie Umsätze sonstige")
+		settings = frappe.get_single("EUER Settings")
+		settings.append("income_classes", {"account": igl, "kind": "steuerfreie innergem. Lieferung"})
+		settings.save(ignore_permissions=True)
+
+		pi = "Purchase Invoice"
+		invoice(pi, 1000, "2043-02-01", taxes=[ptax("1774", 19, deduct=True), ptax("1574", 19)])
+		invoice(pi, 200, "2043-03-01", taxes=[ptax("1787", 19, deduct=True), ptax("1577", 19)])
+		# mixed: German Vorsteuer on 300 plus EU acquisition tax of 19 (base 100)
+		invoice(
+			pi,
+			300,
+			"2043-04-01",
+			taxes=[ptax("1576", 19), ptax("1774", amount=19, deduct=True), ptax("1574", amount=19)],
+		)
+		for date, number, amount in (("2043-05-01", "1588", 50), ("2043-05-02", "1579", 5)):
+			journal(
+				date,
+				[
+					{"account": acc(number), "debit_in_account_currency": amount},
+					{"account": bank(), "credit_in_account_currency": amount},
+				],
+			)
+		si = invoice(
+			"Sales Invoice",
+			100,
+			"2043-06-01",
+			items=[item(100, "8400"), item(50, "8125", "EUER Test Item 2")],
+			taxes=[
+				{
+					"charge_type": "Actual",
+					"account_head": acc("1776"),
+					"tax_amount": 19,
+					"description": "USt",
+					"cost_center": cost_center(COMPANY),
+				}
+			],
+		)
+		payment("Customer", "2043-06-10", 169, [(si, 169)])
+		free = invoice("Sales Invoice", 30, "2043-07-01", items=[item(30, "8120")], taxes=[])
+		payment("Customer", "2043-07-10", 30, [(free, 30)])
+
+		# December 2045 invoices paid in January 2046
+		pi_dec = invoice(pi, 100, "2045-12-15")
+		si_dec = invoice("Sales Invoice", 100, "2045-12-16")
+		payment("Supplier", "2046-01-10", 119, [(pi_dec, 119)])
+		payment("Customer", "2046-01-11", 119, [(si_dec, 119)])
+
+	def run_vat(self, y, **extra):
+		return vat_report(filters(y, basis="Ist", **extra))
+
+	def test_eu_acquisition_13b_eust_and_mixed_purchase(self):
+		_, rows, message, *_ = self.run_vat(2043)
+		kz = by_kz(rows)
+		self.assertEqual(kz["781"], (1100, 209))  # 1000 + 100 of the mixed PI (not its 300)
+		self.assertEqual(kz["761"][1], 209)
+		self.assertEqual(kz["846/847"], (200, 38))
+		self.assertEqual(kz["467"][1], 38)
+		self.assertEqual(kz["762"][1], 50)
+		self.assertEqual(kz["320"], (None, 57))  # mixed PI: 19 % of 300; Kz 320 has no base
+		self.assertIn("1579", message)  # tax account with bookings but without kind
+
+	def test_mixed_sale_and_unclassified_income(self):
+		_, rows, message, _, summary, _ = self.run_vat(2043)
+		kz = by_kz(rows)
+		self.assertEqual(kz["177"], (100, 19))
+		self.assertEqual(kz["741"][0], 50)
+		labels = {r["label"]: r["base"] for r in rows}
+		self.assertEqual(labels["Nicht zugeordnete Erlöse ohne Umsatzsteuer (siehe Hinweise)"], 30)
+		self.assertIn("8120", message)
+		self.assertEqual(summary[1]["value"], 2)  # 8120 and 1579
+		# output 19 + 209 + 38 = 266; input 57 + 209 + 38 + 50 = 354
+		self.assertEqual(kz["816"][1], -88)
+
+	def test_december_invoice_paid_in_january(self):
+		dec = by_kz(self.run_vat(2045)[1])
+		jan = by_kz(self.run_vat(2046)[1])
+		self.assertEqual(dec["177"], (0, 0))  # own sale: at payment
+		self.assertEqual(jan["177"], (100, 19))
+		self.assertEqual(dec["320"][1], 19)  # Vorsteuer: at invoice date
+		self.assertEqual(jan["320"][1], 0)
+		soll = by_kz(vat_report(filters(2045, basis="Soll"))[1])
+		self.assertEqual((soll["177"], soll["320"][1]), ((100, 19), 19))

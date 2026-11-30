@@ -35,7 +35,7 @@ function euer_period_filters() {
 			fieldname: "period",
 			label: __("Period"),
 			fieldtype: "Select",
-			options: periods.map((p) => ({ value: p, label: p ? __(p) : "" })),
+			options: periods.map((p) => ({ value: p, label: p === "Year" ? __("Year", null, "EUER period") : p })),
 			on_change(report) {
 				const p = report.get_filter_value("period");
 				if (!p) return;

@@ -35,7 +35,7 @@ function euer_period_filters() {
 			fieldname: "period",
 			label: __("Period"),
 			fieldtype: "Select",
-			options: periods.map((p) => ({ value: p, label: p ? __(p) : "" })),
+			options: periods.map((p) => ({ value: p, label: p === "Year" ? __("Year", null, "EUER period") : p })),
 			on_change(report) {
 				const p = report.get_filter_value("period");
 				if (!p) return;
@@ -78,13 +78,20 @@ frappe.query_reports["VAT Annual Return"] = {
 	filters: euer_period_filters().concat([
 		{
 			fieldname: "basis",
-			label: __("Basis"),
+			label: __("Basis", null, "EUER VAT"),
 			fieldtype: "Select",
 			options: [
 				{ value: "", label: __("Default (EUER Settings)") },
 				{ value: "Ist", label: __("Ist (payment date)") },
 				{ value: "Soll", label: __("Soll (invoice date)") },
 			],
+		},
+		{
+			fieldname: "prepayment_soll",
+			label: __("Vorauszahlungssoll"),
+			fieldtype: "Currency",
+			default: 0,
+			description: __("Advance payments assessed for the year (UStVA incl. Sondervorauszahlung)"),
 		},
 	]),
 	formatter(value, row, column, data, default_formatter) {

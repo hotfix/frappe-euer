@@ -108,9 +108,6 @@ msgstr "Ausgang"
 msgid "Please set From Date and To Date or a Fiscal Year"
 msgstr "Bitte Von-/Bis-Datum oder ein Geschäftsjahr angeben"
 
-msgid "Basis"
-msgstr "Grundlage"
-
 msgid "Default (EUER Settings)"
 msgstr "Standard (EÜR-Einstellungen)"
 
@@ -126,17 +123,52 @@ msgstr "Grundlage: {0}"
 msgid "No tax accounts for this company in EUER Settings."
 msgstr "Keine Steuerkonten für diese Firma in den EÜR-Einstellungen."
 
-msgid "Kennzahlen as in the VAT return forms; check them against the current form before filing. Base amounts are derived from the income and expense lines of each settled invoice."
-msgstr "Kennzahlen wie in den USt-Formularen; vor der Abgabe mit dem aktuellen Formular abgleichen. Bemessungsgrundlagen werden aus den Erlös- und Aufwandszeilen jeder bezahlten Rechnung abgeleitet."
-
-msgid "Remaining Amount"
-msgstr "Verbleibender Betrag"
-
 msgid "Kennzahl"
 msgstr "Kennzahl"
 
 msgid "Tax Base"
 msgstr "Bemessungsgrundlage"
 
+msgctxt "EUER period"
 msgid "Year"
 msgstr "Jahr"
+
+msgctxt "EUER VAT"
+msgid "Basis"
+msgstr "Grundlage"
+
+msgid "EUER Income Tax Class"
+msgstr "EÜR-Erlössteuerklasse"
+
+msgid "Tax Class"
+msgstr "Steuerklasse"
+
+msgid "Tax-free Income Accounts"
+msgstr "Steuerfreie Erlöskonten"
+
+msgid "Income accounts without output tax: which line of the VAT return they belong to. Unclassified income without VAT is shown as a note."
+msgstr "Erlöskonten ohne Umsatzsteuer: in welche Zeile der USt-Erklärung sie gehören. Nicht zugeordnete Erlöse ohne USt werden als Hinweis angezeigt."
+
+msgid "Account {0} is listed twice"
+msgstr "Konto {0} ist doppelt eingetragen"
+
+msgid "Income account {0} has income without VAT ({1}): classify it in EUER Settings."
+msgstr "Erlöskonto {0} hat Erlöse ohne Umsatzsteuer ({1}): bitte in den EÜR-Einstellungen zuordnen."
+
+msgid "Tax account {0} has bookings ({1}) but no tax kind in EUER Settings."
+msgstr "Steuerkonto {0} hat Buchungen ({1}), aber keine Steuerart in den EÜR-Einstellungen."
+
+msgid "Kennzahlen follow Vordruck USt 2 A 2024/2025; compare them with the WISO mask. The form takes base amounts in whole euros."
+msgstr "Kennzahlen nach Vordruck USt 2 A 2024/2025; bitte mit der WISO-Maske abgleichen. Bemessungsgrundlagen trägt man im Formular in vollen Euro ein."
+
+msgid "Ist: only the VAT on own sales counts at payment date; input VAT, EU acquisition, § 13b and import VAT count at the invoice posting date (so input VAT can differ from EÜR line 57)."
+msgstr "Ist: nur die Umsatzsteuer auf eigene Umsätze zählt bei Zahlung; Vorsteuer, innergem. Erwerb, § 13b und Einfuhrumsatzsteuer zählen zum Buchungsdatum der Rechnung (Vorsteuer kann daher von EÜR-Zeile 57 abweichen)."
+
+msgid "Kz 820 Final Payment / Refund"
+msgstr "Kz 820 Abschlusszahlung / Erstattung"
+
+msgid "Vorauszahlungssoll"
+msgstr "Vorauszahlungssoll"
+
+msgid "Advance payments assessed for the year (UStVA incl. Sondervorauszahlung)"
+msgstr "Für das Jahr festgesetzte Vorauszahlungen (UStVA inkl. Sondervorauszahlung)"
