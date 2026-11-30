@@ -175,3 +175,22 @@ class TestMapping(IntegrationTestCase):
 		if not other or defaults.is_skr03(other):
 			self.skipTest("no non-SKR03 company on this site")
 		self.assertEqual(defaults.ensure_default_mapping(other), 0)
+
+
+class TestUninstallMarkers(IntegrationTestCase):
+	def test_before_uninstall_removes_markers_so_reinstall_applies_defaults(self):
+		from euer import install
+
+		make_company()
+		defaults.ensure_default_mapping(COMPANY)
+		defaults.ensure_default_tax_accounts(COMPANY)
+		self.assertTrue(frappe.db.get_default(defaults.MARKER, COMPANY))
+		self.assertTrue(frappe.db.get_default(defaults.TAX_MARKER, COMPANY))
+		install.before_uninstall()
+		frappe.db.delete("EUER Account Mapping", {"company": COMPANY})
+		frappe.clear_cache()
+		self.assertFalse(frappe.db.get_default(defaults.MARKER, COMPANY))
+		self.assertFalse(frappe.db.get_default(defaults.TAX_MARKER, COMPANY))
+		defaults.ensure_all_companies()
+		self.assertEqual(mapped_line("8400"), "15-112")
+		self.assertTrue(frappe.db.get_default(defaults.MARKER, COMPANY))

@@ -49,11 +49,14 @@ bench build --app euer
 ```
 
 Installing loads the 65 form lines, adds the default mapping and the default tax accounts for every SKR03
-company and creates the workspace. New SKR03 companies get the same when they are created. Try it on a copy
+company and creates the workspace, the desktop icon and the sidebar entry. New SKR03 companies get the same when they are created. Try it on a copy
 of your data first.
 
 `bench --site <site> uninstall-app euer` removes the custom fields on Asset Category and Asset (see
-[AVEÜR](#aveür)) and their Property Setters. Mappings, settings and your ledger data are not touched.
+[AVEÜR](#aveür)) and their Property Setters, the workspace, the desktop icon and the sidebar entry. It also
+deletes the EUER Account Mapping and EUER Settings data with their DocTypes, so export them first if you want
+to keep them. Your ledger data (invoices, journal entries, accounts) is not touched. A later install applies
+the defaults again.
 
 ## Versions and updates
 

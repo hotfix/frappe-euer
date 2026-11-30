@@ -323,3 +323,45 @@ class TestVatReturn(IntegrationTestCase):
 		self.assertEqual(jan["320"][1], 0)
 		soll = by_kz(vat_report(filters(2045, basis="Soll"))[1])
 		self.assertEqual((soll["177"], soll["320"][1]), ((100, 19), 19))
+
+
+class TestReportCompanyPermission(IntegrationTestCase):
+	def test_company_without_permission_is_rejected(self):
+		from euer.report_utils import resolve_period
+
+		email = "euer-perm-test@example.com"
+		if not frappe.db.exists("User", email):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": "Euer Perm",
+					"send_welcome_email": 0,
+					"roles": [{"role": "Accounts User"}],
+				}
+			).insert(ignore_permissions=True)
+		other = "EUER Perm Other GmbH"
+		if not frappe.db.exists("Company", other):
+			frappe.get_doc(
+				{
+					"doctype": "Company",
+					"company_name": other,
+					"abbr": "EPO",
+					"default_currency": "EUR",
+					"country": "Germany",
+				}
+			).insert(ignore_permissions=True)
+		make_company()
+		if not frappe.db.exists("User Permission", {"user": email, "allow": "Company", "for_value": COMPANY}):
+			frappe.get_doc(
+				{"doctype": "User Permission", "user": email, "allow": "Company", "for_value": COMPANY}
+			).insert(ignore_permissions=True)
+		frappe.clear_cache(user=email)
+		period = {"from_date": "2041-01-01", "to_date": "2041-12-31"}
+		try:
+			frappe.set_user(email)
+			self.assertEqual(resolve_period({"company": COMPANY, **period})[0], COMPANY)
+			with self.assertRaises(frappe.PermissionError):
+				resolve_period({"company": other, **period})
+		finally:
+			frappe.set_user("Administrator")

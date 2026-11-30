@@ -140,7 +140,6 @@ def _warnings(company, unmapped, result) -> list[dict]:
 		warnings.append(
 			{
 				"kind": "opening_invoice_payment",
-				"message": "Zahlung auf Eröffnungsrechnung - nicht zugeordnet",
 				**row,
 			}
 		)

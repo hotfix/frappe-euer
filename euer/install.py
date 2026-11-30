@@ -25,3 +25,6 @@ def after_migrate() -> None:
 
 def before_uninstall() -> None:
 	aveuer.remove_custom_fields()
+	# Uninstall drops the mapping and settings tables. The markers would make a later install
+	# skip every company, so they go too.
+	frappe.db.delete("DefaultValue", {"defkey": ("in", (defaults.MARKER, defaults.TAX_MARKER))})

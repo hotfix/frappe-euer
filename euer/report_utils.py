@@ -11,6 +11,7 @@ def resolve_period(filters) -> tuple[str, object, object]:
 	company = filters.company or frappe.defaults.get_user_default("Company")
 	if not company:
 		frappe.throw(_("Please select a company"))
+	frappe.has_permission("Company", "read", company, throw=True)
 	from_date, to_date = filters.from_date, filters.to_date
 	if (not from_date or not to_date) and filters.fiscal_year:
 		start, end = frappe.db.get_value(

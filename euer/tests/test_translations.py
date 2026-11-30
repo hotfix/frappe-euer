@@ -5,7 +5,6 @@ from babel.messages.pofile import read_po
 from frappe.tests import IntegrationTestCase
 
 APP = "euer"
-CORE_APPS = ("frappe", "erpnext", "integration_log", "modified_connector", "print_templates", "shop_desk")
 
 
 def po_messages(app: str, lang: str = "de") -> dict[str, str] | None:
@@ -34,12 +33,12 @@ def effective_german() -> dict[str, str]:
 
 class TestTranslations(IntegrationTestCase):
 	def test_no_override_of_core_translations(self):
-		"""App translations apply site-wide: a msgid without context that frappe, erpnext or
-		integration_log translate differently must not be in this app's de.po (use msgctxt where a
-		different meaning is needed)."""
+		"""App translations apply site-wide: a msgid without context that another installed app
+		translates differently must not be in this app's de.po (use msgctxt where a different
+		meaning is needed)."""
 		ours = po_messages(APP) or {}
 		conflicts = []
-		for core in CORE_APPS:
+		for core in (a for a in frappe.get_installed_apps() if a != APP):
 			for msgid, msgstr in (po_messages(core) or {}).items():
 				if msgid in ours and ours[msgid] != msgstr:
 					conflicts.append(f"{msgid!r}: {ours[msgid]!r} vs {core} {msgstr!r}")
