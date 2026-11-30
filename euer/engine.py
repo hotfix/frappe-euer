@@ -102,6 +102,7 @@ class _Engine:
 				"account": account,
 				"euer_line": line,
 				"amount": amount,
+				"debit_credit": raw,
 				"posting_date": gl.posting_date,
 				"voucher_type": gl.voucher_type,
 				"voucher_no": gl.voucher_no,

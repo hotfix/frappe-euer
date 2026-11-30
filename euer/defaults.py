@@ -124,9 +124,62 @@ def ensure_default_mapping(company: str, force: bool = False) -> int:
 def ensure_all_companies() -> None:
 	for company in frappe.get_all("Company", pluck="name"):
 		ensure_default_mapping(company)
+		ensure_default_tax_accounts(company)
 
 
 def on_company_update(doc, method=None) -> None:
 	"""Company hook. Runs on update, not after_insert: ERPNext creates the chart of accounts in
 	Company.on_update, i.e. after after_insert has fired."""
 	ensure_default_mapping(doc.name)
+	ensure_default_tax_accounts(doc.name)
+
+
+# SKR03 tax accounts for the VAT annual return (EUER Settings), account number -> kind.
+SKR03_TAX_ACCOUNTS = {
+	"1776": "USt 19",
+	"1771": "USt 7",
+	"1576": "Vorsteuer 19",
+	"1571": "Vorsteuer 7",
+	"1774": "EU-Erwerb USt 19",
+	"1772": "EU-Erwerb USt 7",
+	"1574": "EU-Erwerb Vorsteuer",
+	"1572": "EU-Erwerb Vorsteuer",
+	"1787": "13b USt",
+	"1577": "13b Vorsteuer",
+	"1780": "USt-Vorauszahlung",
+}
+TAX_MARKER = "euer_default_tax_accounts_applied"
+
+
+def ensure_default_tax_accounts(company: str, force: bool = False) -> int:
+	"""Add the company's SKR03 tax accounts to EUER Settings once (marker like the mapping). Rows that
+	exist for an account are never changed. Returns the number of added rows."""
+	if not frappe.db.exists("Company", company) or not is_skr03(company):
+		return 0
+	if not frappe.db.exists("DocType", "EUER Settings"):
+		return 0
+	if not force and frappe.db.get_default(TAX_MARKER, company):
+		return 0
+	frappe.db.set_default(TAX_MARKER, "1", parent=company)
+
+	settings = frappe.get_single("EUER Settings")
+	present = {row.account for row in settings.tax_accounts}
+	accounts = frappe.get_all(
+		"Account",
+		filters={"company": company, "is_group": 0, "account_number": ("in", list(SKR03_TAX_ACCOUNTS))},
+		fields=["name", "account_number"],
+		order_by="account_number",
+	)
+	added = 0
+	for account in accounts:
+		if account.name in present:
+			continue
+		settings.append(
+			"tax_accounts",
+			{"account": account.name, "kind": SKR03_TAX_ACCOUNTS[account.account_number], "company": company},
+		)
+		added += 1
+	if added:
+		settings.flags.ignore_permissions = True
+		settings.save()
+	return added

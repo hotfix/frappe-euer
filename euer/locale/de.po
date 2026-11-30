@@ -32,3 +32,111 @@ msgstr "Konto {0} ist für Firma {1} bereits zugeordnet"
 
 msgid "Line {0} is a sum line and cannot be mapped"
 msgstr "Zeile {0} ist eine Summenzeile und kann nicht zugeordnet werden"
+
+msgid "EUER"
+msgstr "EÜR"
+
+msgid "EUER Bookings"
+msgstr "EÜR Buchungen"
+
+msgid "VAT Annual Return"
+msgstr "USt-Jahreserklärung"
+
+msgid "EUER Settings"
+msgstr "EÜR-Einstellungen"
+
+msgid "EUER Tax Account"
+msgstr "EÜR-Steuerkonto"
+
+msgid "Tax Kind"
+msgstr "Steuerart"
+
+msgid "Soll-Versteuerung"
+msgstr "Soll-Versteuerung"
+
+msgid "Tax Accounts"
+msgstr "Steuerkonten"
+
+msgid "Default basis of the VAT annual return report: invoice/posting date instead of payment date (Ist-Versteuerung)."
+msgstr "Standard-Grundlage der USt-Jahreserklärung: Rechnungs-/Buchungsdatum statt Zahlungsdatum (Ist-Versteuerung)."
+
+msgid "Which tax account holds which kind of VAT. Used by the report VAT Annual Return."
+msgstr "Welches Steuerkonto welche Steuerart enthält. Wird von der USt-Jahreserklärung verwendet."
+
+msgid "Tax account {0} is listed twice"
+msgstr "Steuerkonto {0} ist doppelt eingetragen"
+
+msgid "Form Line"
+msgstr "Zeile"
+
+msgid "Operating Income"
+msgstr "Betriebseinnahmen"
+
+msgid "Operating Expenses"
+msgstr "Betriebsausgaben"
+
+msgid "Profit / Loss"
+msgstr "Gewinn / Verlust"
+
+msgid "Notes ({0})"
+msgstr "Hinweise ({0})"
+
+msgid "Only Lines with Values"
+msgstr "Nur Zeilen mit Werten"
+
+msgid "Account {0} has no EÜR line ({1})."
+msgstr "Konto {0} ist keiner EÜR-Zeile zugeordnet ({1})."
+
+msgid "Balance sheet account, usually without effect."
+msgstr "Bestandskonto, meist ohne Auswirkung."
+
+msgid "Payment {0} ({1}, {2} {3}) is not allocated to an invoice and not counted."
+msgstr "Zahlung {0} ({1}, {2} {3}) ist keiner Rechnung zugeordnet und wird nicht berücksichtigt."
+
+msgid "Payment {0} settles opening invoice {1} ({2}) and is not counted."
+msgstr "Zahlung {0} auf Eröffnungsrechnung {1} ({2}) wird nicht berücksichtigt."
+
+msgid "Journal entry {0} without payment was not counted."
+msgstr "Buchungssatz {0} ohne Zahlung wurde nicht berücksichtigt."
+
+msgid "Eingang"
+msgstr "Eingang"
+
+msgid "Ausgang"
+msgstr "Ausgang"
+
+msgid "Please set From Date and To Date or a Fiscal Year"
+msgstr "Bitte Von-/Bis-Datum oder ein Geschäftsjahr angeben"
+
+msgid "Basis"
+msgstr "Grundlage"
+
+msgid "Default (EUER Settings)"
+msgstr "Standard (EÜR-Einstellungen)"
+
+msgid "Ist (payment date)"
+msgstr "Ist (Zahlungsdatum)"
+
+msgid "Soll (invoice date)"
+msgstr "Soll (Rechnungsdatum)"
+
+msgid "Basis: {0}"
+msgstr "Grundlage: {0}"
+
+msgid "No tax accounts for this company in EUER Settings."
+msgstr "Keine Steuerkonten für diese Firma in den EÜR-Einstellungen."
+
+msgid "Kennzahlen as in the VAT return forms; check them against the current form before filing. Base amounts are derived from the income and expense lines of each settled invoice."
+msgstr "Kennzahlen wie in den USt-Formularen; vor der Abgabe mit dem aktuellen Formular abgleichen. Bemessungsgrundlagen werden aus den Erlös- und Aufwandszeilen jeder bezahlten Rechnung abgeleitet."
+
+msgid "Remaining Amount"
+msgstr "Verbleibender Betrag"
+
+msgid "Kennzahl"
+msgstr "Kennzahl"
+
+msgid "Tax Base"
+msgstr "Bemessungsgrundlage"
+
+msgid "Year"
+msgstr "Jahr"

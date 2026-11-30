@@ -1,0 +1,64 @@
+{
+ "docstatus": 0,
+ "idx": 0,
+ "owner": "Administrator",
+ "creation": "2026-11-30 18:00:00.000000",
+ "modified": "2026-11-30 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "EUER",
+ "doctype": "Workspace",
+ "name": "EUER",
+ "label": "EUER",
+ "title": "EÜR",
+ "type": "Workspace",
+ "public": 1,
+ "standard": 1,
+ "is_hidden": 0,
+ "hide_custom": 0,
+ "for_user": "",
+ "icon": "file-text",
+ "indicator_color": "blue",
+ "sequence_id": 102.0,
+ "content": "[{\"id\": \"euer_sc_0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EUER\", \"col\": 3}}, {\"id\": \"euer_sc_1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"VAT Annual Return\", \"col\": 3}}, {\"id\": \"euer_sc_2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EUER Account Mapping\", \"col\": 3}}, {\"id\": \"euer_sc_3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EUER Settings\", \"col\": 3}}]",
+ "charts": [],
+ "number_cards": [],
+ "shortcuts": [
+  {
+   "type": "Report",
+   "link_to": "EUER",
+   "report_ref_doctype": "GL Entry",
+   "label": "EUER",
+   "doc_view": ""
+  },
+  {
+   "type": "Report",
+   "link_to": "VAT Annual Return",
+   "report_ref_doctype": "GL Entry",
+   "label": "VAT Annual Return",
+   "doc_view": ""
+  },
+  {
+   "type": "DocType",
+   "link_to": "EUER Account Mapping",
+   "doc_view": "List",
+   "label": "EUER Account Mapping"
+  },
+  {
+   "type": "DocType",
+   "link_to": "EUER Settings",
+   "doc_view": "",
+   "label": "EUER Settings"
+  }
+ ],
+ "links": [],
+ "quick_lists": [],
+ "custom_blocks": [],
+ "roles": [
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "Accounts Manager"
+  }
+ ]
+}
