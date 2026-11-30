@@ -41,7 +41,7 @@ class TestMapping(IntegrationTestCase):
 		make_company()
 
 	def test_company_insert_creates_default_mapping(self):
-		# The company was created in setUpClass: the Company hook must have mapped it already.
+		# The company was created in setUpClass: the Company on_update hook must have mapped it.
 		self.assertEqual(mapped_line("8400"), "15-112")
 		self.assertEqual(mapped_line("1776"), "17-140")
 
@@ -81,16 +81,69 @@ class TestMapping(IntegrationTestCase):
 		frappe.db.set_value("EUER Account Mapping", name, "euer_line", "60-183")
 		self.addCleanup(frappe.db.set_value, "EUER Account Mapping", name, "euer_line", "51-229")
 		before = frappe.db.count("EUER Account Mapping", {"company": COMPANY})
-		self.assertEqual(defaults.ensure_default_mapping(COMPANY), 0)
-		self.assertEqual(defaults.ensure_default_mapping(COMPANY), 0)
+		self.assertEqual(defaults.ensure_default_mapping(COMPANY, force=True), 0)
+		self.assertEqual(defaults.ensure_default_mapping(COMPANY, force=True), 0)
 		self.assertEqual(frappe.db.count("EUER Account Mapping", {"company": COMPANY}), before)
 		self.assertEqual(mapped_line("4910"), "60-183")
 
-	def test_deleted_row_is_recreated_only_for_missing(self):
+	def test_deleted_row_is_not_recreated(self):
 		name = frappe.db.get_value("EUER Account Mapping", {"company": COMPANY, "account": account("4920")})
 		frappe.delete_doc("EUER Account Mapping", name, force=True, ignore_permissions=True)
-		self.assertEqual(defaults.ensure_default_mapping(COMPANY), 1)
+		self.assertEqual(defaults.ensure_default_mapping(COMPANY), 0)
+		self.assertIsNone(mapped_line("4920"))
+		# only an explicit force fills the gap again
+		self.assertEqual(defaults.ensure_default_mapping(COMPANY, force=True), 1)
 		self.assertEqual(mapped_line("4920"), "43-280")
+
+	def test_more_defaults(self):
+		expected = {
+			"8195": None,  # not in the ERPNext chart; asserted below only where present
+			"4635": "62-164",
+			"4654": "63-165",
+			"4665": "67-168",
+			"4674": "64-171",
+			"4831": "31-136",
+			"8100": "16-103",
+			"1774": "17-140",
+			"4560": "69-145",
+			"4850": "34-134",
+			"4860": "37-137",
+			"8900": "21-108",
+			"3550": "27-100",
+		}
+		for number, line in expected.items():
+			if not account(number) or line is None:
+				continue
+			self.assertEqual(mapped_line(number), line, number)
+		self.assertEqual(defaults._line_for(8195), "12-111")
+		self.assertEqual(defaults._line_for(4635), "62-164")
+		self.assertEqual(defaults._line_for(4636), "62-174")
+		self.assertEqual(defaults._line_for(4674), "64-171")
+		self.assertEqual(defaults._line_for(4560), "69-145")
+		self.assertEqual(defaults._line_for(8100), "16-103")
+
+	def test_default_lines_exist_and_are_not_sums(self):
+		for _first, _last, line in defaults.SKR03_MAPPING:
+			self.assertEqual(frappe.db.get_value("EUER Line", line, "line_type"), "value", line)
+
+	def test_sum_line_rejected(self):
+		for line in ("23-159", "75-199", "76", "77", "97-219"):
+			doc = frappe.get_doc(
+				{
+					"doctype": "EUER Account Mapping",
+					"company": COMPANY,
+					"account": account("1200"),
+					"euer_line": line,
+				}
+			)
+			self.assertRaises(frappe.ValidationError, doc.insert)
+
+	def test_unique_index_exists(self):
+		rows = frappe.db.sql(
+			"select CONSTRAINT_NAME from information_schema.TABLE_CONSTRAINTS "
+			"where table_name='tabEUER Account Mapping' and constraint_type='UNIQUE'"
+		)
+		self.assertTrue(rows)
 
 	def test_unique_company_account(self):
 		doc = frappe.get_doc(

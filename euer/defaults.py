@@ -13,11 +13,12 @@ SKR03_MAPPING: tuple[tuple[int, int, str], ...] = (
 	(8300, 8499, "15-112"),  # 7 % / 19 %
 	(8700, 8799, "15-112"),  # Erloesschmaelerungen (Skonti, Rabatte)
 	(8800, 8829, "19-102"),  # Verkauf Anlagevermoegen
-	(1770, 1771, "17-140"),
-	(1775, 1776, "17-140"),
+	(1770, 1776, "17-140"),  # incl. 1774 (USt aus innergemeinschaftlichem Erwerb)
+	(8900, 8929, "21-108"),  # unentgeltliche Wertabgaben / Entnahmen
 	# Betriebsausgaben
 	(3100, 3199, "29-110"),
 	(3200, 3499, "27-100"),
+	(3550, 3559, "27-100"),  # steuerfreier innergemeinschaftlicher Erwerb
 	(3700, 3899, "27-100"),
 	(4100, 4199, "30-120"),
 	(4200, 4299, "41-151"),
@@ -25,12 +26,15 @@ SKR03_MAPPING: tuple[tuple[int, int, str], ...] = (
 	(4360, 4399, "49-223"),
 	(4600, 4619, "54-224"),
 	(4630, 4639, "62-174"),
-	(4640, 4649, "67-177"),
+	(4635, 4635, "62-164"),  # Geschenke nicht abzugsfaehig
+	(4640, 4649, "67-177"),  # Repraesentation (abzugsfaehig; nicht abziehbare Teile: 4665)
 	(4650, 4653, "63-175"),
 	(4654, 4654, "63-165"),
 	(4660, 4663, "44-221"),
 	(4664, 4664, "64-171"),
+	(4665, 4665, "67-168"),  # nicht abzugsfaehige Betriebsausgaben Werbe-/Repraes.-/Reisekosten
 	(4670, 4679, "44-221"),
+	(4674, 4674, "64-171"),  # Verpflegungsmehraufwand
 	(4910, 4919, "51-229"),
 	(4920, 4929, "43-280"),
 	(4930, 4944, "51-229"),
@@ -41,6 +45,7 @@ SKR03_MAPPING: tuple[tuple[int, int, str], ...] = (
 	# Kfz
 	(4510, 4529, "69-145"),
 	(4530, 4599, "70-146"),
+	(4560, 4560, "69-145"),  # Mautgebuehren
 	# Vorsteuer / Zahlungen ans Finanzamt
 	(1570, 1579, "57-185"),
 	(1780, 1790, "58-186"),
@@ -49,7 +54,9 @@ SKR03_MAPPING: tuple[tuple[int, int, str], ...] = (
 	(4830, 4830, "33-130"),
 	(4831, 4831, "31-136"),
 	(4832, 4849, "33-130"),
+	(4850, 4850, "34-134"),  # Sonderabschreibungen
 	(4855, 4855, "36-132"),
+	(4860, 4860, "37-137"),  # GWG-Sammelposten
 	# Entnahmen / Einlagen
 	(1800, 1800, "106-122"),
 	(1890, 1890, "107-123"),
@@ -74,14 +81,20 @@ def is_skr03(company: str) -> bool:
 	)
 
 
-def ensure_default_mapping(company: str) -> int:
-	"""Map the SKR03 accounts of the company. Only adds rows for accounts that have none yet, so
-	user changes (including a deliberately different line) are never overwritten. Returns the
-	number of created rows."""
+MARKER = "euer_default_mapping_applied"
+
+
+def ensure_default_mapping(company: str, force: bool = False) -> int:
+	"""Map the SKR03 accounts of a company once. The company is then marked (DefaultValue), so rows
+	a user deleted are not recreated later; `force` skips the marker. Only adds rows for accounts
+	that have none yet, so user changes are never overwritten. Returns the number of created rows."""
 	if not frappe.db.exists("Company", company) or not is_skr03(company):
 		return 0
 	if not frappe.db.exists("DocType", "EUER Account Mapping"):
 		return 0
+	if not force and frappe.db.get_default(MARKER, company):
+		return 0
+	frappe.db.set_default(MARKER, "1", parent=company)
 
 	mapped = set(frappe.get_all("EUER Account Mapping", {"company": company}, pluck="account"))
 	accounts = frappe.get_all(
