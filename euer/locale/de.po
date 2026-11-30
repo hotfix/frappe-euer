@@ -1,0 +1,31 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: euer\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "EUER Line"
+msgstr "EÜR-Zeile"
+
+msgid "EUER Account Mapping"
+msgstr "EÜR-Kontenzuordnung"
+
+msgid "EÜR Line"
+msgstr "EÜR-Zeile"
+
+msgid "Kennziffer"
+msgstr "Kennziffer"
+
+msgid "Counts in Total"
+msgstr "Zählt zur Summe"
+
+msgid "Total Sign"
+msgstr "Vorzeichen in Summe"
+
+msgid "Group account {0} cannot be mapped"
+msgstr "Gruppenkonto {0} kann nicht zugeordnet werden"
+
+msgid "Account {0} is already mapped for company {1}"
+msgstr "Konto {0} ist für Firma {1} bereits zugeordnet"
