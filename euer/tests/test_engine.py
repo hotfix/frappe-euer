@@ -94,7 +94,9 @@ def cost_center(company):
 	return frappe.get_cached_value("Company", company, "cost_center")
 
 
-def invoice(doctype, net, date, item_account=None, company=COMPANY, return_against=None, update_self=1):
+def invoice(
+	doctype, net, date, item_account=None, company=COMPANY, return_against=None, update_self=1, **extra
+):
 	sales = doctype == "Sales Invoice"
 	item_account = item_account or ("8400" if sales else "3200")
 	doc = frappe.get_doc(
@@ -113,7 +115,8 @@ def invoice(doctype, net, date, item_account=None, company=COMPANY, return_again
 					"item_code": "EUER Test Item",
 					"qty": -1 if return_against else 1,
 					"rate": net,
-					"income_account" if sales else "expense_account": acc(item_account, company),
+					"income_account" if sales else "expense_account": acc(item_account, company)
+					or item_account,
 					"cost_center": cost_center(company),
 				}
 			],
@@ -129,6 +132,7 @@ def invoice(doctype, net, date, item_account=None, company=COMPANY, return_again
 			],
 		}
 	)
+	doc.update(extra)
 	if return_against and sales:
 		doc.update_outstanding_for_self = update_self
 	doc.insert(ignore_permissions=True)
@@ -361,6 +365,42 @@ class TestEngine(IntegrationTestCase):
 		self.assertEqual(full["23"], 25)
 		self.assertEqual(full["75"], 380)
 		self.assertEqual(full["97"], -355)
+
+	def test_einlage_is_positive(self):
+		journal(
+			"2040-05-05",
+			[
+				{"account": acc("4930"), "debit_in_account_currency": 50},
+				{"account": acc("1890"), "credit_in_account_currency": 50},
+			],
+		)
+		full, _ = amounts(*year(2040))
+		self.assertEqual((full["51"], full["107"]), (50, 50))
+		self.assertEqual(full["97"], -50)  # Einlagen are not part of the profit
+
+	def test_opening_invoice_payment_is_a_warning(self):
+		pi = invoice(
+			"Purchase Invoice",
+			100,
+			"2041-01-01",
+			item_account="0980",  # balance-sheet account, like "Temporary Opening"
+			is_opening="Yes",
+		)
+		pe = payment("Supplier", "2041-02-01", 119, [(pi, 119)])
+		full, data = amounts(*year(2041))
+		self.assertEqual(full, {})
+		opening = [w for w in data["warnings"] if w["kind"] == "opening_invoice_payment"]
+		self.assertEqual(len(opening), 1)
+		self.assertEqual(
+			(opening[0]["voucher_no"], opening[0]["against_name"], opening[0]["amount"]),
+			(pe.name, pi.name, 119),
+		)
+		self.assertFalse([w for w in data["warnings"] if w["kind"] == "unmapped_balance"])
+
+	def test_purchase_invoice_paid_on_the_invoice(self):
+		invoice("Purchase Invoice", 100, "2042-03-03", is_paid=1, cash_bank_account=bank(), paid_amount=119)
+		full, _ = amounts(*year(2042))
+		self.assertEqual((full["27"], full["57"], full["97"]), (100, 19, -119))
 
 
 def make_company_other():

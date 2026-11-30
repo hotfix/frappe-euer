@@ -21,9 +21,15 @@ Rules (see the spec, section 3):
 * Party lines of bank vouchers that settle no invoice (advances, payments for invoices that do not
   exist in the system) are not counted and are returned in `unallocated`.
 
-Amounts follow the mapped line's section: Betriebseinnahmen lines are credit minus debit, all other
-lines debit minus credit (Vorsteuer and payments to the tax office are expenses). Unmapped accounts
-get debit minus credit and euer_line None.
+* Payments of opening invoices (is_opening) are not counted but returned in `opening`.
+* Known simplifications: a write-off on an invoice settles at the invoice date (revenue share of the
+  written-off part counts then; totals are right once settled). A credit note with
+  update_outstanding_for_self = 0 against a partly paid invoice counts at its date. A non-bank JE
+  moving amounts between mapped tax accounts (1576 -> 1780) shifts amounts between 57 and 58.
+
+Amounts follow the mapped line's section: Betriebseinnahmen lines (and 107 Einlagen) are credit minus
+debit, all other lines debit minus credit (Vorsteuer and payments to the tax office are expenses).
+Unmapped accounts get debit minus credit and euer_line None.
 """
 
 from dataclasses import dataclass, field
@@ -33,6 +39,9 @@ from frappe.utils import flt, getdate
 
 INVOICE_TYPES = ("Sales Invoice", "Purchase Invoice")
 INCOME_SECTION = "Betriebseinnahmen"
+# Lines outside Betriebseinnahmen whose natural side is credit: 107 Einlagen (credit on 1890).
+CREDIT_LINE_NOS = ("107",)
+NOT_SKIPPED = ("Period Closing Voucher", "Exchange Rate Revaluation")
 AFA_SECTION = "AfA"
 
 
@@ -41,6 +50,7 @@ class CashResult:
 	rows: list[dict] = field(default_factory=list)
 	unallocated: list[dict] = field(default_factory=list)
 	skipped: list[dict] = field(default_factory=list)
+	opening: list[dict] = field(default_factory=list)
 
 
 def load_mapping(company: str) -> dict[str, tuple[str, str]]:
@@ -85,7 +95,8 @@ class _Engine:
 		if not raw:
 			return
 		line, section = self.mapping.get(account, (None, None))
-		amount = -raw if section == INCOME_SECTION else raw
+		credit_side = section == INCOME_SECTION or (line or "").split("-")[0] in CREDIT_LINE_NOS
+		amount = -raw if credit_side else raw
 		self.result.rows.append(
 			{
 				"account": account,
@@ -119,7 +130,7 @@ class _Engine:
 		for gl in rows:
 			by_voucher.setdefault((gl.voucher_type, gl.voucher_no), []).append(gl)
 
-		invoices = self.load_invoices(rows)
+		invoices = self.invoices = self.load_invoices(rows)
 		# settlements in range: (gl, invoice) for party lines that reduce an invoice
 		settling_vouchers = set()
 		in_range_settlements = []
@@ -155,7 +166,7 @@ class _Engine:
 			for d in frappe.get_all(
 				doctype,
 				filters={"name": ("in", list(docs)), "docstatus": 1, "company": self.company},
-				fields=["name", "base_grand_total", "base_rounded_total", "is_return"],
+				fields=["name", "base_grand_total", "base_rounded_total", "is_return", "is_opening"],
 			):
 				d.doctype = doctype
 				d.total = flt(d.base_rounded_total or d.base_grand_total, 2)
@@ -189,7 +200,9 @@ class _Engine:
 		if not counted and voucher_type == "Journal Entry":
 			counted = all(not gl.party and gl.account in self.mapping for gl in lines)
 		if not counted:
-			if any(gl.account in self.mapping and not self.is_afa(gl.account) for gl in lines):
+			if voucher_type not in NOT_SKIPPED and any(
+				gl.account in self.mapping and not self.is_afa(gl.account) for gl in lines
+			):
 				self.result.skipped.append(
 					{
 						"voucher_type": voucher_type,
@@ -202,7 +215,7 @@ class _Engine:
 			if gl.account in self.bank_accounts or self.is_afa(gl.account):
 				continue
 			if gl.party:
-				is_settlement = gl.against_voucher_type in INVOICE_TYPES and gl.against_voucher
+				is_settlement = gl.against_voucher in self.invoices
 				if not is_settlement and touches_bank:
 					self.result.unallocated.append(
 						{
@@ -246,6 +259,22 @@ class _Engine:
 			after = before + s
 			cum[inv_name] = after
 			if gl.posting_date < self.from_date:
+				continue
+			if inv.is_opening == "Yes":
+				# opening invoices post on "Temporary Opening": the payment cannot be assigned to
+				# EÜR lines, so it is reported instead of counted
+				self.result.opening.append(
+					{
+						"voucher_type": gl.voucher_type,
+						"voucher_no": gl.voucher_no,
+						"posting_date": gl.posting_date,
+						"party_type": gl.party_type,
+						"party": gl.party,
+						"against_doctype": inv.doctype,
+						"against_name": inv.name,
+						"amount": flt(s, 2),
+					}
+				)
 				continue
 			# cap at the invoice total: an overpayment is not income/expense of this invoice
 			r_before = _ratio(before, inv.total)

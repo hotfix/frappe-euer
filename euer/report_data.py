@@ -55,7 +55,9 @@ def build_euer(
 		if line is None:
 			unmapped[row["account"]] = flt(unmapped.get(row["account"], 0) + row["amount"], 2)
 		elif line == paid_line:
-			per_voucher_58.setdefault((row["voucher_no"], row["account"]), []).append(row)
+			per_voucher_58.setdefault((row["voucher_type"], row["voucher_no"], row["account"]), []).append(
+				row
+			)
 		elif line in details:
 			details[line].append(row)
 	for rows in per_voucher_58.values():
@@ -103,6 +105,7 @@ def build_euer(
 		"unallocated": result.unallocated,
 		"unmapped": unmapped,
 		"skipped": result.skipped,
+		"opening": result.opening,
 	}
 
 
@@ -133,4 +136,12 @@ def _warnings(company, unmapped, result) -> list[dict]:
 		warnings.append({"kind": "unallocated", **row})
 	for row in result.skipped:
 		warnings.append({"kind": "skipped", **row})
+	for row in result.opening:
+		warnings.append(
+			{
+				"kind": "opening_invoice_payment",
+				"message": "Zahlung auf Eröffnungsrechnung - nicht zugeordnet",
+				**row,
+			}
+		)
 	return warnings
