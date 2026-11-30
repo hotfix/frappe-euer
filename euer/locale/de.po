@@ -172,3 +172,66 @@ msgstr "Vorauszahlungssoll"
 
 msgid "Advance payments assessed for the year (UStVA incl. Sondervorauszahlung)"
 msgstr "Für das Jahr festgesetzte Vorauszahlungen (UStVA inkl. Sondervorauszahlung)"
+
+msgid "AVEUER"
+msgstr "Anlageverzeichnis (AVEÜR)"
+
+msgid "Information"
+msgstr "Angabe"
+
+msgid "Book Value Start"
+msgstr "Buchwert Beginn"
+
+msgid "Additions"
+msgstr "Zugänge"
+
+msgid "Depreciation"
+msgstr "Abschreibung"
+
+msgid "Disposals"
+msgstr "Abgänge"
+
+msgid "Book Value End"
+msgstr "Buchwert Ende"
+
+msgid "Intangible Assets"
+msgstr "Immaterielle Wirtschaftsgüter"
+
+msgid "Movable Assets"
+msgstr "Bewegliche Wirtschaftsgüter"
+
+msgid "Electric / hybrid vehicle"
+msgstr "Elektro- oder Hybridelektrofahrzeug"
+
+msgid "Special depreciation, movable assets (Sum)"
+msgstr "Sonderabschreibungen bewegliche Wirtschaftsgüter (Summe)"
+
+msgid "AfA movable assets (Sum), to EÜR line 33"
+msgstr "AfA bewegliche Wirtschaftsgüter (Summe), in EÜR Zeile 33"
+
+msgid "Personal Asset Register"
+msgstr "Persönlicher Anlagespiegel"
+
+msgid "AfA movable assets (Kz 490)"
+msgstr "AfA bewegliche WG (Kz 490)"
+
+msgid "Special depreciation (Kz 480)"
+msgstr "Sonderabschreibungen (Kz 480)"
+
+msgid "EÜR line 33"
+msgstr "EÜR Zeile 33"
+
+msgid "Asset categories without AVEÜR group are counted as Andere: {0}"
+msgstr "Anlagekategorien ohne AVEÜR-Gruppe werden als Andere gezählt: {0}"
+
+msgid "AfA of movable assets ({0}) differs from EÜR line 33 ({1}): check the mapping of the depreciation expense accounts and the intangible assets."
+msgstr "AfA der beweglichen Wirtschaftsgüter ({0}) weicht von EÜR Zeile 33 ({1}) ab: Zuordnung der Abschreibungskonten und immaterielle Wirtschaftsgüter prüfen."
+
+msgid "AVEÜR Group"
+msgstr "AVEÜR-Gruppe"
+
+msgid "Row group in the Anlage AVEÜR. Empty counts as Andere."
+msgstr "Zeilengruppe in der Anlage AVEÜR. Leer zählt als Andere."
+
+msgid "Electric / Hybrid Vehicle (AVEÜR Kz 407)"
+msgstr "Elektro-/Hybridelektrofahrzeug (AVEÜR Kz 407)"

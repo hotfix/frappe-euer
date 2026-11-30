@@ -19,7 +19,7 @@
  "icon": "file-text",
  "indicator_color": "blue",
  "sequence_id": 102.0,
- "content": "[{\"id\": \"euer_sc_0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EUER\", \"col\": 3}}, {\"id\": \"euer_sc_1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"VAT Annual Return\", \"col\": 3}}, {\"id\": \"euer_sc_2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EUER Account Mapping\", \"col\": 3}}, {\"id\": \"euer_sc_3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EUER Settings\", \"col\": 3}}]",
+ "content": "[{\"id\": \"euer_sc_0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EUER\", \"col\": 3}}, {\"id\": \"euer_sc_1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"VAT Annual Return\", \"col\": 3}}, {\"id\": \"euer_sc_4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"AVEUER\", \"col\": 3}}, {\"id\": \"euer_sc_2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EUER Account Mapping\", \"col\": 3}}, {\"id\": \"euer_sc_3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EUER Settings\", \"col\": 3}}]",
  "charts": [],
  "number_cards": [],
  "shortcuts": [
@@ -35,6 +35,13 @@
    "link_to": "VAT Annual Return",
    "report_ref_doctype": "GL Entry",
    "label": "VAT Annual Return",
+   "doc_view": ""
+  },
+  {
+   "type": "Report",
+   "link_to": "AVEUER",
+   "report_ref_doctype": "GL Entry",
+   "label": "AVEUER",
    "doc_view": ""
   },
   {

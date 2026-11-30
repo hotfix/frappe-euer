@@ -1,6 +1,6 @@
 import frappe
 
-from euer import defaults, lines
+from euer import aveuer, defaults, lines
 
 
 def ensure_unique_index() -> None:
@@ -11,11 +11,13 @@ def ensure_unique_index() -> None:
 def after_install() -> None:
 	ensure_unique_index()
 	lines.sync_lines()
+	aveuer.ensure_custom_fields()
 	defaults.ensure_all_companies()
 
 
 def after_migrate() -> None:
 	ensure_unique_index()
 	lines.sync_lines()
+	aveuer.ensure_custom_fields()
 	# companies that were never initialised only (see defaults.MARKER)
 	defaults.ensure_all_companies()
