@@ -185,9 +185,6 @@ msgstr "Buchwert Beginn"
 msgid "Additions"
 msgstr "Zugänge"
 
-msgid "Depreciation"
-msgstr "Abschreibung"
-
 msgid "Disposals"
 msgstr "Abgänge"
 
@@ -235,3 +232,6 @@ msgstr "Zeilengruppe in der Anlage AVEÜR. Leer zählt als Andere."
 
 msgid "Electric / Hybrid Vehicle (AVEÜR Kz 407)"
 msgstr "Elektro-/Hybridelektrofahrzeug (AVEÜR Kz 407)"
+
+msgid "Depreciation of these assets is booked in another finance book and not counted: {0}"
+msgstr "Die Abschreibung dieser Anlagen ist in einem anderen Finanzbuch gebucht und wird nicht gezählt: {0}"

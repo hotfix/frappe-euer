@@ -12,6 +12,7 @@ before_tests = "euer.tests.utils.before_tests"
 
 after_install = "euer.install.after_install"
 after_migrate = "euer.install.after_migrate"
+before_uninstall = "euer.install.before_uninstall"
 
 # The chart of accounts is created in Company.on_update (after after_insert), so map there.
 doc_events = {"Company": {"on_update": "euer.defaults.on_company_update"}}

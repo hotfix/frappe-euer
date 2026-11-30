@@ -21,3 +21,7 @@ def after_migrate() -> None:
 	aveuer.ensure_custom_fields()
 	# companies that were never initialised only (see defaults.MARKER)
 	defaults.ensure_all_companies()
+
+
+def before_uninstall() -> None:
+	aveuer.remove_custom_fields()

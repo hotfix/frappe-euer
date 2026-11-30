@@ -7,6 +7,7 @@ from euer.report_data import build_euer
 from euer.report_utils import money, resolve_period
 
 EUER_AFA_LINE = "33"
+WARN_BOOK = "Depreciation of these assets is booked in another finance book and not counted: {0}"
 WARN_AFA = (
 	"AfA of movable assets ({0}) differs from EÜR line 33 ({1}): "
 	"check the mapping of the depreciation expense accounts and the intangible assets."
@@ -143,7 +144,7 @@ def get_rows(assets, totals, currency):
 	for a in assets:
 		rows.append(
 			{
-				"label": f"{a['asset']} {a['asset_name'] or ''}".strip(),
+				"label": escape_html(f"{a['asset']} {a['asset_name'] or ''}".strip()),
 				"info": a["group"],
 				"acquired": a["acquired"],
 				"start": a["start"],
@@ -166,6 +167,9 @@ def warning_html(assets, afa_total, euer_afa, currency) -> str:
 				escape_html(", ".join(categories))
 			)
 		)
+	mismatched = [a["asset"] for a in assets if a["book_mismatch"]]
+	if mismatched:
+		items.append(_(WARN_BOOK).format(escape_html(", ".join(mismatched))))
 	if abs(afa_total - euer_afa) > 0.005:
 		items.append(_(WARN_AFA).format(money(afa_total, currency), money(euer_afa, currency)))
 	if not items:

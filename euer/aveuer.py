@@ -12,7 +12,10 @@ Per asset and period [from, to]:
 * Abgang: Asset.disposal_date in the period (sale or scrap): book value before disposal, Buchwert Ende 0.
   Assets disposed before the period are left out.
 
-Limits: only the depreciation schedule of the asset's default finance book counts; reversal entries
+Limits: only the depreciation schedule of one finance book per asset counts (the book of its default
+finance book row, else its first row; a warning is shown when booked depreciation exists elsewhere);
+an asset acquired in the period with opening_accumulated_depreciation counts with its full cost as Zugang;
+Sonder-AfA needs a depreciation expense account mapped to EÜR line 34 (default 4850); reversal entries
 of depreciation (restore, or disposal before the schedule date) are not netted; Capital Work in
 Progress is ignored.
 """
@@ -76,6 +79,16 @@ def ensure_custom_fields() -> None:
 	)
 
 
+def remove_custom_fields() -> None:
+	for name in ("Asset Category-euer_aveuer_group", "Asset-euer_electric_vehicle"):
+		if frappe.db.exists("Custom Field", name):
+			frappe.delete_doc("Custom Field", name, force=True, ignore_permissions=True)
+	frappe.db.delete(
+		"Property Setter", {"field_name": ("in", ("euer_aveuer_group", "euer_electric_vehicle"))}
+	)
+	frappe.clear_cache()
+
+
 def load_assets(company: str, from_date, to_date) -> list[dict]:
 	"""Asset figures of the period, one dict per asset (see the module docstring)."""
 	from_date, to_date = getdate(from_date), getdate(to_date)
@@ -115,7 +128,7 @@ def load_assets(company: str, from_date, to_date) -> list[dict]:
 			as_list=True,
 		)
 	)
-	depreciation = _load_depreciation(company, assets, to_date)
+	depreciation, mismatched = _load_depreciation(company, assets, to_date)
 	result = []
 	for a in assets:
 		acquired = getdate(a.purchase_date or a.available_for_use_date)
@@ -139,6 +152,7 @@ def load_assets(company: str, from_date, to_date) -> list[dict]:
 				"group": group if group in GROUPS else DEFAULT_GROUP,
 				"uncategorised": group not in GROUPS,
 				"electric": bool(a.euer_electric_vehicle),
+				"book_mismatch": a.name in mismatched,
 				"acquired": acquired,
 				"ak": flt(ak, 2),
 				"start": flt(start, 2),
@@ -152,9 +166,30 @@ def load_assets(company: str, from_date, to_date) -> list[dict]:
 	return result
 
 
-def _load_depreciation(company: str, assets: list[dict], to_date) -> dict[str, list[dict]]:
-	"""asset -> [{date, amount, sonder}] of booked depreciation up to to_date."""
-	book = {a.name: a.default_finance_book or "" for a in assets}
+def _asset_books(assets: list[dict]) -> dict[str, str]:
+	"""asset -> finance book of its own finance_books rows ("" for a row without book): the row of
+	default_finance_book, else the first row (default_finance_book can be set while the row has no book)."""
+	rows = frappe.get_all(
+		"Asset Finance Book",
+		filters={"parent": ("in", [a.name for a in assets]), "parenttype": "Asset"},
+		fields=["parent", "finance_book"],
+		order_by="idx asc",
+	)
+	books: dict[str, list[str]] = {}
+	for r in rows:
+		books.setdefault(r.parent, []).append(r.finance_book or "")
+	result = {}
+	for a in assets:
+		own = books.get(a.name, [])
+		wanted = a.default_finance_book or ""
+		result[a.name] = wanted if wanted in own else (own[0] if own else "")
+	return result
+
+
+def _load_depreciation(company: str, assets: list[dict], to_date) -> tuple[dict[str, list[dict]], set[str]]:
+	"""(asset -> [{date, amount, sonder}] of booked depreciation up to to_date, assets that have booked
+	depreciation but none in their finance book)."""
+	book = _asset_books(assets)
 	rows = frappe.db.sql(
 		"""select ads.asset, ads.finance_book, d.depreciation_amount, d.journal_entry, je.posting_date
 		from `tabDepreciation Schedule` d
@@ -165,7 +200,9 @@ def _load_depreciation(company: str, assets: list[dict], to_date) -> dict[str, l
 		{"assets": list(book), "to_date": to_date},
 		as_dict=True,
 	)
-	rows = [r for r in rows if (r.finance_book or "") == book.get(r.asset, "")]
+	matched = [r for r in rows if (r.finance_book or "") == book.get(r.asset, "")]
+	mismatched = {r.asset for r in rows} - {r.asset for r in matched}
+	rows = matched
 	mapping = load_mapping(company)
 	debit_accounts: dict[str, list[str]] = {}
 	if rows:
@@ -184,7 +221,7 @@ def _load_depreciation(company: str, assets: list[dict], to_date) -> dict[str, l
 		result.setdefault(r.asset, []).append(
 			{"date": getdate(r.posting_date), "amount": flt(r.depreciation_amount), "sonder": sonder}
 		)
-	return result
+	return result, mismatched
 
 
 def sums_by_group(assets: list[dict]) -> dict[str, dict[str, float]]:
