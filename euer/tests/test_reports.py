@@ -94,7 +94,7 @@ class TestReports(IntegrationTestCase):
 		self.assertEqual(summary[-1]["value"], 1)
 
 	def test_only_values_filter(self):
-		_, short, *_ = euer_report(filters(2041))
+		_, short, *_ = euer_report(filters(2041, only_values=1))
 		_, full, *_ = euer_report(filters(2041, only_values=0))
 		short_nos = {r["line_no"] for r in short if r.get("line_no")}
 		full_nos = {r["line_no"] for r in full if r.get("line_no")}
@@ -109,9 +109,25 @@ class TestReports(IntegrationTestCase):
 		self.assertIn("Ermittlung des Gewinns", short_headers)
 		self.assertIn("Raumkosten", {r["label"] for r in full if r.get("is_header")})
 		# empty year: only sum lines and their section headers
-		_, empty, message, *_ = euer_report(filters(2049))
+		_, empty, message, *_ = euer_report(filters(2049, only_values=1))
 		self.assertTrue(all(r.get("bold") for r in empty))
-		self.assertEqual(message, "")
+		self.assertNotIn("euer-warnings", message)
+
+	def test_only_values_can_be_switched_off(self):
+		"""The desk drops an unchecked filter: a missing key (or 0) means all lines."""
+		count = lambda f: len(euer_report(f)[1])  # noqa: E731
+		short = count(filters(2041, only_values=1))
+		self.assertEqual(count(filters(2041, only_values="1")), short)
+		self.assertEqual(count(filters(2041, only_values=True)), short)
+		full = count(filters(2041))
+		self.assertGreater(full, short)
+		self.assertEqual(count(filters(2041, only_values=0)), full)
+		self.assertEqual(count(filters(2041, only_values="0")), full)
+
+	def test_message_intro_and_links(self):
+		_, _, message, *_ = euer_report(filters(2041))
+		self.assertIn("euer-intro", message)
+		self.assertIn('href="/desk/payment-entry/', message)
 
 	def test_bookings_drill_down(self):
 		line15 = frappe.db.get_value("EUER Line", {"line_no": "15"}, "name")
@@ -119,9 +135,11 @@ class TestReports(IntegrationTestCase):
 		self.assertEqual(sum(r["amount"] for r in rows), 150)
 		self.assertEqual({r["against_doctype"] for r in rows}, {"Sales Invoice"})
 		self.assertTrue(all(r["voucher_type"] == "Payment Entry" for r in rows))
-		_, all_rows, message = bookings_report(filters(2041))
+		_, all_rows, message, _, summary, _ = bookings_report(filters(2041))
 		self.assertGreater(len(all_rows), len(rows))
 		self.assertIn("Ausgang", message)
+		self.assertEqual(summary[0]["value"], round(sum(r["amount"] for r in all_rows), 2))
+		self.assertEqual(summary[1]["value"], len(all_rows))
 
 	def test_vat_ist(self):
 		_, rows, message, _, summary, _ = vat_report(filters(2041, basis="Ist"))
@@ -134,7 +152,9 @@ class TestReports(IntegrationTestCase):
 		self.assertEqual(kz["133"], (None, None))
 		self.assertIn("2 eintragen", next(r["label"] for r in rows if r["kennzahl"] == "133"))
 		info = {r["label"]: r["tax"] for r in rows}
-		self.assertEqual(info["Im Zeitraum gebuchte USt-Vorauszahlungen"], 10)
+		self.assertEqual(
+			info["Im Zeitraum gebuchte USt-Vorauszahlungen (zum Abgleich mit dem Vorauszahlungssoll)"], 10
+		)
 		self.assertEqual(summary[0]["value"], -15.5)
 		self.assertIn("USt 2 A", message)
 		self.assertNotIn("81", kz)
@@ -365,3 +385,91 @@ class TestReportCompanyPermission(IntegrationTestCase):
 				resolve_period({"company": other, **period})
 		finally:
 			frappe.set_user("Administrator")
+
+
+def fiscal_year(name, year, companies=()):
+	if not frappe.db.exists("Fiscal Year", name):
+		frappe.get_doc(
+			{
+				"doctype": "Fiscal Year",
+				"year": name,
+				"year_start_date": f"{year}-01-01",
+				"year_end_date": f"{year}-12-31",
+				"companies": [{"company": c} for c in companies],
+			}
+		).insert(ignore_permissions=True)
+	return name
+
+
+class TestFilterValidation(IntegrationTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		make_company()
+		cls.other = "EUER FY Other GmbH"
+		if not frappe.db.exists("Company", cls.other):
+			frappe.get_doc(
+				{
+					"doctype": "Company",
+					"company_name": cls.other,
+					"abbr": "EFO",
+					"default_currency": "EUR",
+					"country": "Germany",
+				}
+			).insert(ignore_permissions=True)
+		cls.own_fy = fiscal_year("EUER FY 2044", 2044, [COMPANY])
+		cls.foreign_fy = fiscal_year("EUER FY 2045 Other", 2045, [cls.other])
+
+	def resolve(self, **f):
+		from euer.report_utils import resolve_period
+
+		return resolve_period({"company": COMPANY, **f})
+
+	def test_fiscal_year_gives_dates(self):
+		_, start, end = self.resolve(fiscal_year=self.own_fy)
+		self.assertEqual((str(start), str(end)), ("2044-01-01", "2044-12-31"))
+		# from/to win over the fiscal year (period inside the year)
+		_, start, _ = self.resolve(fiscal_year=self.own_fy, from_date="2044-04-01", to_date="2044-06-30")
+		self.assertEqual(str(start), "2044-04-01")
+
+	def test_unknown_fiscal_year(self):
+		with self.assertRaisesRegex(frappe.ValidationError, "No Such Year"):
+			self.resolve(fiscal_year="No Such Year")
+
+	def test_fiscal_year_of_other_company(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.resolve(fiscal_year=self.foreign_fy)
+		from euer.report_utils import resolve_period
+
+		res = resolve_period({"company": self.other, "fiscal_year": self.foreign_fy})
+		self.assertEqual(res[0], self.other)
+
+	def test_from_after_to(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.resolve(from_date="2044-12-31", to_date="2044-01-01")
+
+	def test_unknown_company(self):
+		from euer.report_utils import resolve_period
+
+		with self.assertRaises(frappe.ValidationError):
+			resolve_period({"company": "No Such GmbH", "from_date": "2044-01-01", "to_date": "2044-12-31"})
+
+	def test_period_too_long(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.resolve(from_date="2040-01-01", to_date="2044-12-31")
+
+	def test_report_rejects_bad_fiscal_year(self):
+		with self.assertRaises(frappe.ValidationError):
+			euer_report({"company": COMPANY, "fiscal_year": "No Such Year"})
+
+	def test_get_fiscal_years(self):
+		from euer.report_utils import get_fiscal_years
+
+		res = get_fiscal_years(COMPANY)
+		names = [y["name"] for y in res["years"]]
+		self.assertIn(self.own_fy, names)
+		self.assertNotIn(self.foreign_fy, names)
+		self.assertIn(res["default"], names)
+		starts = [y["from_date"] for y in res["years"]]
+		self.assertEqual(starts, sorted(starts, reverse=True))
+		self.assertIn(self.foreign_fy, [y["name"] for y in get_fiscal_years(self.other)["years"]])

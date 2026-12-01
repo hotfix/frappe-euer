@@ -1,12 +1,21 @@
 import frappe
 from frappe import _
-from frappe.utils import cint, flt
+from frappe.utils import flt
 
 from euer.report_data import build_euer
-from euer.report_utils import resolve_period, warning_html
+from euer.report_utils import intro_html, only_values_on, resolve_period, warning_html
 
 # Sum lines; 77 (Betriebsausgaben in the profit calculation) is shown as "abzüglich", i.e. negative.
 NEGATIVE_LINES = ("77",)
+
+
+def intro():
+	return _(
+		"Anlage EÜR on a cash basis: income and expenses count when they are paid, assigned to the form "
+		"lines via EUER Account Mapping. Transfer the amounts to the lines of the Anlage EÜR (e.g. in "
+		"WISO or ELSTER). Click an amount to see its bookings. Payments not allocated to an invoice are "
+		"not counted (see notes)."
+	)
 
 
 def execute(filters=None):
@@ -14,7 +23,7 @@ def execute(filters=None):
 	company, from_date, to_date = resolve_period(filters)
 	currency = frappe.get_cached_value("Company", company, "default_currency")
 	data = build_euer(company, from_date, to_date)
-	only_values = cint(filters.get("only_values", 1))
+	only_values = only_values_on(filters)
 	rows = get_rows(data["lines"], only_values, currency)
 	by_no = {line["line_no"]: line["amount"] for line in data["lines"]}
 	summary = [
@@ -38,13 +47,14 @@ def execute(filters=None):
 			"indicator": "Green" if flt(by_no.get("97")) >= 0 else "Red",
 		},
 		{
-			"label": _("Notes"),
+			"label": _("Notes", context="EUER"),
 			"value": len(data["warnings"]),
 			"datatype": "Int",
 			"indicator": "Orange" if data["warnings"] else "Green",
 		},
 	]
-	return get_columns(currency), rows, warning_html(data["warnings"], currency), None, summary, True
+	message = intro_html(intro()) + warning_html(data["warnings"], currency)
+	return get_columns(currency), rows, message, None, summary, True
 
 
 def get_columns(currency):

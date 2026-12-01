@@ -7,6 +7,9 @@ app_license = "GPLv3"
 
 required_apps = ["frappe/erpnext"]
 
+# shared period / fiscal year filters of the four reports
+app_include_js = "/assets/euer/js/euer_filters.js"
+
 # A fresh site (CI) has not been through the setup wizard: run it, so ERPNext's base records exist.
 before_tests = "euer.tests.utils.before_tests"
 

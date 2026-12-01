@@ -4,7 +4,7 @@ from frappe.utils import escape_html, flt
 
 from euer.aveuer import GROUPS, LAYOUT, MOVABLE, ROW_LABELS, ROWS, load_assets, sums_by_group
 from euer.report_data import build_euer
-from euer.report_utils import money, resolve_period
+from euer.report_utils import intro_html, money, only_values_on, resolve_period
 
 EUER_AFA_LINE = "33"
 WARN_BOOK = "Depreciation of these assets is booked in another finance book and not counted: {0}"
@@ -22,10 +22,21 @@ def execute(filters=None):
 	totals = sums_by_group(assets)
 
 	rows = get_rows(assets, totals, currency)
+	if only_values_on(filters):
+		rows = prune_empty(rows)
 	sonder_total = flt(sum(totals[g]["sonder"] for g in MOVABLE), 2)
 	afa_total = flt(sum(totals[g]["afa"] for g in MOVABLE), 2)
 	euer_afa = _euer_afa(company, from_date, to_date)
-	message = warning_html(assets, afa_total, euer_afa, currency)
+	message = intro_html(
+		_(
+			"Anlageverzeichnis (Anlage AVEÜR) for the EÜR: book values, additions, depreciation and "
+			"disposals of the fixed assets per group, taken from the Asset module. Transfer the lines to "
+			"the Anlage AVEÜR; the AfA sum (Kz 490) must match EÜR line 33."
+		)
+	)
+	if not assets:
+		message += intro_html(_("No fixed assets in this period."))
+	message += warning_html(assets, afa_total, euer_afa, currency)
 	summary = [
 		{"label": _("Assets"), "value": len(assets), "datatype": "Int"},
 		{
@@ -88,10 +99,10 @@ def get_columns(currency):
 
 
 def get_rows(assets, totals, currency):
-	rows = [{"label": _("Intangible Assets"), "bold": 1, "currency": currency}]
+	rows = [{"label": _("Intangible Assets"), "bold": 1, "top": 1, "currency": currency}]
 	for group in GROUPS:
 		if group == "Kfz":
-			rows.append({"label": _("Movable Assets"), "bold": 1, "currency": currency})
+			rows.append({"label": _("Movable Assets"), "bold": 1, "top": 1, "currency": currency})
 		first, kz = LAYOUT[group]
 		if group != "Immaterielle Wirtschaftsgüter":
 			rows.append({"label": group, "bold": 1, "currency": currency})
@@ -140,11 +151,13 @@ def get_rows(assets, totals, currency):
 			"currency": currency,
 		}
 	)
-	rows.append({"label": _("Personal Asset Register"), "bold": 1, "currency": currency})
+	rows.append({"label": _("Personal Asset Register"), "bold": 1, "top": 1, "currency": currency})
 	for a in assets:
 		rows.append(
 			{
-				"label": escape_html(f"{a['asset']} {a['asset_name'] or ''}".strip()),
+				# raw text, escaped by the report formatter (aveuer.js), so exports keep "&" etc.
+				"label": f"{a['asset']} {a['asset_name'] or ''}".strip(),
+				"is_asset": 1,
 				"info": a["group"],
 				"acquired": a["acquired"],
 				"start": a["start"],
@@ -155,6 +168,36 @@ def get_rows(assets, totals, currency):
 				"currency": currency,
 			}
 		)
+	return rows
+
+
+def prune_empty(rows):
+	"""Only values: drop zero value lines, the "No" electric line and headers left without content
+	(a header followed by a header of the same or a higher level, or by nothing)."""
+
+	def level(r):
+		if r.get("line_no") or not r.get("bold"):
+			return None  # not a header
+		return 0 if r.get("top") else 1
+
+	rows = [
+		r
+		for r in rows
+		if not r.get("line_no") or r.get("bold") or r.get("amount") or r.get("info") == _("Yes")
+	]
+	changed = True
+	while changed:
+		changed = False
+		for i, r in enumerate(rows):
+			lv = level(r)
+			if lv is None:
+				continue
+			nxt = rows[i + 1] if i + 1 < len(rows) else None
+			nlv = level(nxt) if nxt else 0
+			if nxt is None or (nlv is not None and nlv <= lv):
+				del rows[i]
+				changed = True
+				break
 	return rows
 
 

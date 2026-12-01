@@ -338,7 +338,18 @@ def form_rows(res: UStResult) -> list[dict]:
 	if paid or final:
 		rows += [
 			row("", "Information (nicht Teil der Erklärung)", bold=True),
-			row("", "Im Zeitraum gebuchte USt-Vorauszahlungen", tax=paid, indent=1),
-			row("", "Im Zeitraum gebuchte USt-Abschlusszahlungen / Erstattungen", tax=final, indent=1),
+			row(
+				"",
+				"Im Zeitraum gebuchte USt-Vorauszahlungen (zum Abgleich mit dem Vorauszahlungssoll)",
+				tax=paid,
+				indent=1,
+			),
+			row(
+				"",
+				"Im Zeitraum gebuchte USt-Abschlusszahlungen / Erstattungen "
+				"(meist für Vorjahre, nicht Teil von Kz 820)",
+				tax=final,
+				indent=1,
+			),
 		]
 	return rows

@@ -235,3 +235,123 @@ msgstr "Elektro-/Hybridelektrofahrzeug (AVEÜR Kz 407)"
 
 msgid "Depreciation of these assets is booked in another finance book and not counted: {0}"
 msgstr "Die Abschreibung dieser Anlagen ist in einem anderen Finanzbuch gebucht und wird nicht gezählt: {0}"
+
+msgctxt "EUER period"
+msgid "Custom range"
+msgstr "Freier Zeitraum"
+
+msgctxt "EUER period"
+msgid "Whole year"
+msgstr "Ganzes Jahr"
+
+msgctxt "EUER period"
+msgid "Quarter {0}"
+msgstr "{0}. Quartal"
+
+msgctxt "EUER"
+msgid "Sets From Date and To Date to the fiscal year."
+msgstr "Setzt Von- und Bis-Datum auf das gewählte Geschäftsjahr."
+
+msgctxt "EUER"
+msgid "Whole year, quarter or month of the selected fiscal year."
+msgstr "Ganzes Jahr, Quartal oder Monat des gewählten Geschäftsjahres. Von-/Bis-Datum von Hand ändern setzt den Zeitraum auf "Freier Zeitraum"."
+
+msgctxt "EUER"
+msgid "Off: show every line of the form, including empty ones."
+msgstr "Aus: alle Zeilen des Formulars zeigen, auch leere."
+
+msgctxt "EUER"
+msgid "Show bookings"
+msgstr "Buchungen anzeigen"
+
+msgctxt "EUER"
+msgid "Empty: bookings of all lines."
+msgstr "Leer: Buchungen aller Zeilen."
+
+msgctxt "EUER"
+msgid "Show postings on the tax accounts"
+msgstr "Buchungen auf den Steuerkonten anzeigen"
+
+msgctxt "EUER"
+msgid "Ist: VAT on sales when paid. Soll: by invoice date."
+msgstr "Ist: Umsatzsteuer auf Verkäufe bei Zahlung. Soll: nach Rechnungsdatum. Leer: Vorgabe aus den EÜR-Einstellungen."
+
+msgctxt "EUER"
+msgid "Notes"
+msgstr "Hinweise"
+
+msgctxt "EUER"
+msgid "Bookings"
+msgstr "Buchungen"
+
+msgid "Company {0} does not exist."
+msgstr "Unternehmen {0} existiert nicht."
+
+msgid "From Date {0} is after To Date {1}. Please swap the dates."
+msgstr "Von-Datum {0} liegt nach dem Bis-Datum {1}. Bitte die Daten tauschen."
+
+msgid "The period is longer than three years. Please choose a shorter period."
+msgstr "Der Zeitraum ist länger als drei Jahre. Bitte einen kürzeren Zeitraum wählen."
+
+msgid "Fiscal Year {0} does not exist. Please choose one from the list."
+msgstr "Geschäftsjahr {0} existiert nicht. Bitte eines aus der Liste wählen."
+
+msgid "Fiscal Year {0} does not belong to company {1}."
+msgstr "Geschäftsjahr {0} gehört nicht zum Unternehmen {1}."
+
+msgid "Anlage EÜR on a cash basis: income and expenses count when they are paid, assigned to the form lines via EUER Account Mapping. Transfer the amounts to the lines of the Anlage EÜR (e.g. in WISO or ELSTER). Click an amount to see its bookings. Payments not allocated to an invoice are not counted (see notes)."
+msgstr "Anlage EÜR nach dem Zufluss-/Abflussprinzip: Einnahmen und Ausgaben zählen bei Zahlung und werden über die EÜR-Kontenzuordnung den Formularzeilen zugeordnet. Die Beträge in die Zeilen der Anlage EÜR übertragen (z. B. in WISO oder ELSTER). Ein Klick auf einen Betrag zeigt die Buchungen. Zahlungen ohne zugeordnete Rechnung werden nicht berücksichtigt (siehe Hinweise)."
+
+msgid "Bookings behind the amounts of the EÜR report (cash basis): each payment with the invoice it settles and the account. The total below must match the amount of the EÜR line."
+msgstr "Buchungen hinter den Beträgen der EÜR (Zufluss-/Abflussprinzip): jede Zahlung mit der beglichenen Rechnung und dem Konto. Die Summe oben muss dem Betrag der EÜR-Zeile entsprechen."
+
+msgid "Figures for the annual VAT return (USt-Jahreserklärung): transfer each Kennzahl to the form (WISO / ELSTER). Click a tax amount to see the postings on its tax accounts."
+msgstr "Werte für die Umsatzsteuer-Jahreserklärung: jede Kennzahl in das Formular übertragen (WISO / ELSTER). Ein Klick auf einen Steuerbetrag zeigt die Buchungen auf den Steuerkonten."
+
+msgid "Anlageverzeichnis (Anlage AVEÜR) for the EÜR: book values, additions, depreciation and disposals of the fixed assets per group, taken from the Asset module. Transfer the lines to the Anlage AVEÜR; the AfA sum (Kz 490) must match EÜR line 33."
+msgstr "Anlageverzeichnis (Anlage AVEÜR) zur EÜR: Buchwerte, Zugänge, Abschreibungen und Abgänge des Anlagevermögens je Gruppe aus dem Modul Anlagen. Die Zeilen in die Anlage AVEÜR übertragen; die AfA-Summe (Kz 490) muss EÜR Zeile 33 entsprechen."
+
+msgid "No fixed assets in this period."
+msgstr "Keine Anlagegüter in diesem Zeitraum."
+
+msgid "Company whose account is assigned."
+msgstr "Unternehmen, dessen Konto zugeordnet wird."
+
+msgid "Ledger account (no group account) of the company. Each account can be assigned only once per company."
+msgstr "Sachkonto (kein Gruppenkonto) des Unternehmens. Jedes Konto kann je Unternehmen nur einmal zugeordnet werden."
+
+msgid "Line of the Anlage EÜR whose amount this account adds to. Payments on the account count on a cash basis."
+msgstr "Zeile der Anlage EÜR, in die die Beträge dieses Kontos fließen. Es zählen die Zahlungen (Zufluss-/Abflussprinzip)."
+
+msgid "Assigns ledger accounts to the lines of the Anlage EÜR. Unassigned accounts appear as notes in the EÜR report."
+msgstr "Ordnet Sachkonten den Zeilen der Anlage EÜR zu. Nicht zugeordnete Konten erscheinen als Hinweis in der EÜR."
+
+msgid "Settings of the VAT annual return report: basis (Ist/Soll), tax accounts and tax-free income accounts."
+msgstr "Einstellungen für die USt-Jahreserklärung: Grundlage (Ist/Soll), Steuerkonten und steuerfreie Erlöskonten."
+
+msgid "Tax account of the chart of accounts, e.g. 1776 Umsatzsteuer 19 %."
+msgstr "Steuerkonto des Kontenplans, z. B. 1776 Umsatzsteuer 19 %."
+
+msgid "Which kind of VAT the account holds; decides the Kennzahl of the VAT return."
+msgstr "Welche Steuer das Konto enthält; bestimmt die Kennzahl der USt-Erklärung."
+
+msgid "Filled from the account."
+msgstr "Wird aus dem Konto übernommen."
+
+msgid "Income account whose income has no output tax."
+msgstr "Erlöskonto, dessen Erlöse keine Umsatzsteuer enthalten."
+
+msgid "Line of the VAT return the income belongs to."
+msgstr "Zeile der USt-Erklärung, zu der die Erlöse gehören."
+
+msgid "Value lines only: 0 for lines that are informational (\"davon\", not deductible) and must not be added to the total"
+msgstr "Nur Wertzeilen: 0 für reine Informationszeilen (\"davon\", nicht abziehbar), die nicht in die Summe eingehen"
+
+msgid "1 adds the line to the total, -1 subtracts it"
+msgstr "1 addiert die Zeile zur Summe, -1 zieht sie ab"
+
+msgid "Line Type"
+msgstr "Zeilenart"
+
+msgid "Sort"
+msgstr "Sortierung"

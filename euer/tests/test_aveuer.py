@@ -249,8 +249,17 @@ class TestAveuer(IntegrationTestCase):
 		self.assertNotIn("323", kz)
 		self.assertEqual(kz.get("407"), None)
 		self.assertEqual([r["info"] for r in rows if r.get("kennziffer") == "407"], ["No"])
-		self.assertEqual(message, "")
+		self.assertNotIn("euer-warnings", message)
 		self.assertEqual(summary[0]["value"], 0)
+
+	def test_no_assets_only_values(self):
+		_columns, rows, message, *_ = aveuer_report({**filters(2015), "only_values": 1})
+		self.assertIn("euer-intro", message)
+		self.assertFalse([r for r in rows if r.get("line_no") and not r.get("bold")])
+		self.assertEqual({r.get("kennziffer") for r in rows if r.get("line_no")}, {"480", "490"})
+		labels = [r["label"] for r in rows]
+		self.assertNotIn("Personal Asset Register", labels)
+		self.assertNotIn("Kfz", labels)
 
 	def test_asset_with_depreciation_in_year(self):
 		asset = make_asset("Regal 2047", "2047-03-01", 1000)  # 250 AfA per year
@@ -262,7 +271,7 @@ class TestAveuer(IntegrationTestCase):
 		self.assertEqual(kz["480"], 0)
 		# EÜR line 33 sees the same amount (account 4830 is mapped to line 33)
 		self.assertEqual(summary[3]["value"], 250)
-		self.assertEqual(message, "")
+		self.assertNotIn("euer-warnings", message)
 		personal = [r for r in rows if r.get("label", "").startswith(asset.name)]
 		self.assertEqual(len(personal), 1)
 		self.assertEqual((personal[0]["start"], personal[0]["afa"], personal[0]["end"]), (1000, 250, 750))

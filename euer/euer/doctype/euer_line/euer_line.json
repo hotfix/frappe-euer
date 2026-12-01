@@ -16,28 +16,97 @@
   "total_sign"
  ],
  "fields": [
-  {"fieldname": "line_no", "fieldtype": "Data", "in_list_view": 1, "label": "Line", "read_only": 1},
-  {"fieldname": "kennziffer", "fieldtype": "Data", "in_list_view": 1, "label": "Kennziffer", "read_only": 1},
-  {"fieldname": "label", "fieldtype": "Small Text", "in_list_view": 1, "label": "Label", "read_only": 1, "reqd": 1},
-  {"fieldname": "section", "fieldtype": "Select", "in_list_view": 1, "in_standard_filter": 1, "label": "Section", "options": "Betriebseinnahmen\nBetriebsausgaben\nAfA\nRaumkosten\nSonstige unbeschränkt abziehbare Betriebsausgaben\nBeschränkt abziehbare Betriebsausgaben\nKfz\nErmittlung des Gewinns\nEntnahmen und Einlagen", "read_only": 1, "reqd": 1},
-  {"default": "0", "fieldname": "sort", "fieldtype": "Int", "label": "Sort", "read_only": 1},
-  {"default": "value", "fieldname": "line_type", "fieldtype": "Select", "label": "Line Type", "options": "value\nsum", "read_only": 1, "reqd": 1},
-  {"default": "1", "description": "Value lines only: 0 for lines that are informational (\"davon\", not deductible) and must not be added to the total", "fieldname": "counts_in_total", "fieldtype": "Check", "label": "Counts in Total", "read_only": 1},
-  {"default": "1", "description": "1 adds the line to the total, -1 subtracts it", "fieldname": "total_sign", "fieldtype": "Int", "label": "Total Sign", "read_only": 1}
+  {
+   "fieldname": "line_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Line",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kennziffer",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Kennziffer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Label",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "section",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Section",
+   "options": "Betriebseinnahmen\nBetriebsausgaben\nAfA\nRaumkosten\nSonstige unbeschränkt abziehbare Betriebsausgaben\nBeschränkt abziehbare Betriebsausgaben\nKfz\nErmittlung des Gewinns\nEntnahmen und Einlagen",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "sort",
+   "fieldtype": "Int",
+   "label": "Sort",
+   "read_only": 1
+  },
+  {
+   "default": "value",
+   "fieldname": "line_type",
+   "fieldtype": "Select",
+   "label": "Line Type",
+   "options": "value\nsum",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "description": "Value lines only: 0 for lines that are informational (\"davon\", not deductible) and must not be added to the total",
+   "fieldname": "counts_in_total",
+   "fieldtype": "Check",
+   "label": "Counts in Total",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "description": "1 adds the line to the total, -1 subtracts it",
+   "fieldname": "total_sign",
+   "fieldtype": "Int",
+   "label": "Total Sign",
+   "read_only": 1
+  }
  ],
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-30 12:00:00.000000",
+ "modified": "2026-12-01 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "EUER",
  "name": "EUER Line",
  "naming_rule": "Set by user",
  "owner": "Administrator",
  "permissions": [
-  {"read": 1, "role": "Accounts User"},
-  {"read": 1, "role": "Accounts Manager"},
-  {"read": 1, "role": "System Manager"}
+  {
+   "read": 1,
+   "role": "Accounts User"
+  },
+  {
+   "read": 1,
+   "role": "Accounts Manager"
+  },
+  {
+   "read": 1,
+   "role": "System Manager"
+  },
+  {
+   "read": 1,
+   "role": "Auditor"
+  }
  ],
  "search_fields": "line_no,kennziffer,label",
  "show_title_field_in_link": 1,

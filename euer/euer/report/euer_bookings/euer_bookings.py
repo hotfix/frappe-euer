@@ -1,8 +1,9 @@
 import frappe
 from frappe import _
+from frappe.utils import flt
 
 from euer.report_data import build_euer
-from euer.report_utils import resolve_period, warning_html
+from euer.report_utils import intro_html, resolve_period, warning_html
 
 
 def execute(filters=None):
@@ -30,8 +31,24 @@ def execute(filters=None):
 				}
 			)
 	rows.sort(key=lambda r: (r["posting_date"], r["voucher_no"], r["account"]))
-	message = None if filters.euer_line else warning_html(data["warnings"], currency)
-	return get_columns(), rows, message
+	message = intro_html(
+		_(
+			"Bookings behind the amounts of the EÜR report (cash basis): each payment with the invoice "
+			"it settles and the account. The total below must match the amount of the EÜR line."
+		)
+	)
+	if not filters.euer_line:
+		message += warning_html(data["warnings"], currency)
+	summary = [
+		{
+			"label": _("Total"),
+			"value": flt(sum(r["amount"] for r in rows), 2),
+			"datatype": "Currency",
+			"currency": currency,
+		},
+		{"label": _("Bookings", context="EUER"), "value": len(rows), "datatype": "Int"},
+	]
+	return get_columns(), rows, message, None, summary, True
 
 
 def get_columns():

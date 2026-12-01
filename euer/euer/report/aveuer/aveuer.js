@@ -1,82 +1,18 @@
-// Period presets: year, quarters, months of the year of "From Date" (or the fiscal year).
-function euer_period_filters() {
-	const periods = ["", "Year", "Q1", "Q2", "Q3", "Q4"].concat(
-		Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"))
-	);
-	return [
-		{
-			fieldname: "company",
-			label: __("Company"),
-			fieldtype: "Link",
-			options: "Company",
-			reqd: 1,
-			default: frappe.defaults.get_user_default("Company"),
-		},
-		{
-			fieldname: "fiscal_year",
-			label: __("Fiscal Year"),
-			fieldtype: "Link",
-			options: "Fiscal Year",
-			on_change(report) {
-				const fy = report.get_filter_value("fiscal_year");
-				if (!fy) return;
-				frappe.db
-					.get_value("Fiscal Year", fy, ["year_start_date", "year_end_date"])
-					.then(({ message }) => {
-						if (!message) return;
-						report.set_filter_value({
-							from_date: message.year_start_date,
-							to_date: message.year_end_date,
-						});
-					});
-			},
-		},
-		{
-			fieldname: "period",
-			label: __("Period"),
-			fieldtype: "Select",
-			options: periods.map((p) => ({ value: p, label: p === "Year" ? __("Year", null, "EUER period") : p })),
-			on_change(report) {
-				const p = report.get_filter_value("period");
-				if (!p) return;
-				const from = report.get_filter_value("from_date") || frappe.datetime.get_today();
-				const year = Number(String(from).slice(0, 4));
-				let m1 = 1,
-					m2 = 12;
-				if (p.startsWith("Q")) {
-					m1 = (Number(p[1]) - 1) * 3 + 1;
-					m2 = m1 + 2;
-				} else if (p !== "Year") {
-					m1 = m2 = Number(p);
-				}
-				const pad = (n) => String(n).padStart(2, "0");
-				const last = new Date(year, m2, 0).getDate();
-				report.set_filter_value({
-					from_date: `${year}-${pad(m1)}-01`,
-					to_date: `${year}-${pad(m2)}-${pad(last)}`,
-				});
-			},
-		},
-		{
-			fieldname: "from_date",
-			label: __("From Date"),
-			fieldtype: "Date",
-			reqd: 1,
-			default: frappe.datetime.year_start(),
-		},
-		{
-			fieldname: "to_date",
-			label: __("To Date"),
-			fieldtype: "Date",
-			reqd: 1,
-			default: frappe.datetime.year_end(),
-		},
-	];
-}
-
+// Period filters: public/js/euer_filters.js (shared by all EÜR reports).
 frappe.query_reports["AVEUER"] = {
-	filters: euer_period_filters(),
+	filters: euer.period_filters({ with_period: false }).concat([
+		{
+			fieldname: "only_values",
+			label: __("Only Lines with Values"),
+			fieldtype: "Check",
+			default: 1,
+			description: __("Off: show every line of the form, including empty ones.", null, "EUER"),
+		},
+	]),
+	onload: euer.onload,
 	formatter(value, row, column, data, default_formatter) {
+		// labels are plain text (asset names): escape here, so exports keep the raw name
+		if (column.fieldname === "label" && typeof value === "string") value = frappe.utils.escape_html(value);
 		value = default_formatter(value, row, column, data);
 		if (data && data.bold) value = `<b>${value}</b>`;
 		return value;
