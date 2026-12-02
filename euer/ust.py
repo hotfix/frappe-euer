@@ -360,8 +360,8 @@ def ustva_rows(
 ) -> list[dict]:
 	"""Report rows with the Kennzahlen of the USt-Voranmeldung (UStVA).
 
-	Kz 39 (Sondervorauszahlung) is subtracted only in the period that ends on the last day of the
-	calendar year (December / IV. quarter); in all other periods it is shown as 0. When the range is
+	Kz 39 (Sondervorauszahlung) is subtracted only in the December return of a monthly filer
+	(last_period); in all other periods, quarters included, it is shown as 0. When the range is
 	no UStVA period (one month or quarter), Kz 39 and Kz 83 stay empty.
 	"""
 	b, t, row = res.base, res.tax, _row

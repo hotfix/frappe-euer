@@ -34,7 +34,7 @@ frappe.query_reports["VAT Advance Return"] = {
 			label: __("Sondervorauszahlung (Kz 39)"),
 			fieldtype: "Currency",
 			default: 0,
-			description: __("Deducted only in the last advance return of the calendar year (December / IV. quarter)"),
+			description: __("Deducted only in the December return of monthly filers (with Dauerfristverlängerung)"),
 		},
 	]),
 	onload(report) {

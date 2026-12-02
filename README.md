@@ -28,8 +28,8 @@ Compare them with the form or the mask of your tax software before you submit an
   refund) is calculated from your assessed advance payments.
 - **Report "USt-Voranmeldung" (VAT Advance Return):** the figures of the monthly or quarterly VAT advance
   return with the Kennzahlen of the UStVA form (41, 43, 48, 81, 86, 89, 93, 45, 46/47, 66, 61, 62, 67, 39,
-  83), on Ist or Soll basis. Opens on the previous month; Kz 39 (Sondervorauszahlung) is deducted only in
-  the last return of the calendar year. The twelve months add up to the annual return.
+  83), on Ist or Soll basis. Opens on the previous month; Kz 39 (Sondervorauszahlung) is deducted only in the
+  December return of monthly filers. The twelve months add up to the annual return.
 - **Report "Anlageverzeichnis (AVEÜR)":** the asset register of the form (intangible and movable assets:
   Kfz, office equipment, other; special depreciation; Kz 490) from ERPNext Assets and their depreciation,
   plus a personal asset register (Anlagespiegel) with book value at the start, additions, depreciation,

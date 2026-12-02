@@ -368,8 +368,8 @@ msgstr "ELSTER erwartet die Bemessungsgrundlagen der Kz 41 bis 89 in vollen Euro
 msgid "Enter the Sondervorauszahlung in ELSTER as a positive amount in Kz 39."
 msgstr "Die Sondervorauszahlung trägst du in ELSTER als positiven Betrag in Kz 39 ein."
 
-msgid "Kz 39 (Sondervorauszahlung) is only deducted in the last advance return of the calendar year (December or IV. quarter)."
-msgstr "Kz 39 (Sondervorauszahlung) wird nur in der letzten Voranmeldung des Kalenderjahres abgezogen (Dezember oder IV. Quartal)."
+msgid "Kz 39 (Sondervorauszahlung) is only deducted in the December return of monthly filers; the value is ignored for this period."
+msgstr "Kz 39 (Sondervorauszahlung) wird nur in der Dezember-Voranmeldung bei Monatsmeldung abgezogen; der Wert wird für diesen Zeitraum ignoriert."
 
 msgid "Ist: only the VAT on own sales counts at payment date; input VAT, EU acquisition, § 13b and import VAT count at the invoice posting date."
 msgstr "Ist: Nur die Umsatzsteuer auf eigene Verkäufe zählt zum Zahlungsdatum. Vorsteuer, innergemeinschaftlicher Erwerb, § 13b und Einfuhrumsatzsteuer zählen zum Buchungsdatum der Rechnung."
@@ -386,5 +386,5 @@ msgstr "Kz 83 Vorauszahlung / Überschuss"
 msgid "Sondervorauszahlung (Kz 39)"
 msgstr "Sondervorauszahlung (Kz 39)"
 
-msgid "Deducted only in the last advance return of the calendar year (December / IV. quarter)"
-msgstr "Wird nur in der letzten Voranmeldung des Kalenderjahres abgezogen (Dezember / IV. Quartal)"
+msgid "Deducted only in the December return of monthly filers (with Dauerfristverlängerung)"
+msgstr "Wird nur in der Dezember-Voranmeldung bei Monatsmeldung abgezogen (mit Dauerfristverlängerung)"

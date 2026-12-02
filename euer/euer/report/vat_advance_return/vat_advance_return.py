@@ -13,7 +13,7 @@ def execute(filters=None):
 	currency = frappe.get_cached_value("Company", company, "default_currency")
 	soll = filters.basis == "Soll" if filters.basis else soll_default()
 	res = build_ust(company, from_date, to_date, soll=soll)
-	last = is_last_period(to_date)
+	last = is_last_period(from_date, to_date)
 	valid = is_ustva_period(from_date, to_date)
 	sv = flt(filters.sondervorauszahlung)
 	rows = [
@@ -46,11 +46,14 @@ def tax_accounts_of(row, res, soll) -> list[str]:
 	return sorted(a for a, k in res.tax_accounts.items() if k in kinds)
 
 
-def is_last_period(to_date) -> bool:
-	"""The period ends on 31 December: the UStVA year is the calendar year (§ 18 UStG), whatever the
-	fiscal year of the company."""
-	to_date = getdate(to_date)
-	return to_date.month == 12 and to_date.day == 31
+def is_last_period(from_date, to_date) -> bool:
+	"""The period is the calendar month December. The Sondervorauszahlung exists only for monthly filers
+	with Dauerfristverlaengerung; a quarter never deducts it. The UStVA year is the calendar year
+	(§ 18 UStG), whatever the fiscal year of the company."""
+	from_date, to_date = getdate(from_date), getdate(to_date)
+	return (from_date.month, from_date.day, to_date.month, to_date.day) == (12, 1, 12, 31) and (
+		from_date.year == to_date.year
+	)
 
 
 def is_ustva_period(from_date, to_date) -> bool:
@@ -78,8 +81,8 @@ def get_message(res, soll, currency, from_date, to_date, last, sv, valid=True) -
 	if sv and not last:
 		notes.append(
 			_(
-				"Kz 39 (Sondervorauszahlung) is only deducted in the last advance return of the calendar "
-				"year (December or IV. quarter)."
+				"Kz 39 (Sondervorauszahlung) is only deducted in the December return of monthly filers; "
+				"the value is ignored for this period."
 			)
 		)
 	if not soll:

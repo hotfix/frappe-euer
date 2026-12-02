@@ -1,8 +1,8 @@
 # EÜR: Deine Steuerzahlen aus ERPNext
 
 Diese Anleitung zeigt, wie du aus deiner Buchhaltung in ERPNext die Zahlen für die Anlage EÜR, die
-Umsatzsteuer-Voranmeldung, die Umsatzsteuer-Jahreserklärung und das Anlageverzeichnis (AVEÜR) holst und in dein Steuerprogramm (zum Beispiel
-WISO) überträgst. Die Bezeichnungen entsprechen der deutschen Oberfläche von ERPNext v16.
+Umsatzsteuer-Voranmeldung, die Umsatzsteuer-Jahreserklärung und das Anlageverzeichnis (AVEÜR) holst und in
+dein Steuerprogramm (zum Beispiel WISO) überträgst. Die Bezeichnungen entsprechen der deutschen Oberfläche von ERPNext v16.
 
 **Wichtig:** Die App ist eine Rechenhilfe und keine Steuerberatung. Prüfe die Zahlen, bevor du etwas an das
 Finanzamt schickst, und vergleiche die Kennzahlen mit dem Formular oder der Maske in deinem Steuerprogramm.
@@ -140,16 +140,17 @@ Verkäufe zum Zahlungsdatum. Eine Teilzahlung verteilt sich anteilig auf die Mon
 innergemeinschaftlicher Erwerb, § 13b und Einfuhrumsatzsteuer zählen zum Buchungsdatum der Rechnung. Bei
 Soll zählt alles zum Rechnungsdatum. Die Basis steht oben im Bericht und in der ersten Tabellenzeile.
 
-**Sondervorauszahlung (Kz 39):** Wenn du eine Dauerfristverlängerung hast, zahlst du eine
-Sondervorauszahlung, die du mit der letzten Voranmeldung des Jahres verrechnest. Gib den Betrag im Filter
-**Sondervorauszahlung (Kz 39)** ein.
+**Sondervorauszahlung (Kz 39):** Die Sondervorauszahlung (1/11 der Vorjahres-Vorauszahlungen) gibt es nur
+bei **Monatsmeldung mit Dauerfristverlängerung**. Du verrechnest sie mit der Dezember-Voranmeldung. Gib den
+Betrag im Filter **Sondervorauszahlung (Kz 39)** ein.
 
-- Die App zieht ihn nur ab, wenn der Zeitraum am **31. Dezember** endet (Dezember oder IV. Quartal). In
-  allen anderen Zeiträumen steht Kz 39 auf 0, und ein Hinweis erklärt das.
+- Die App zieht ihn nur ab, wenn der Zeitraum der **Kalendermonat Dezember** ist. In allen anderen
+  Zeiträumen, auch im IV. Quartal, steht Kz 39 auf 0. Der Filterwert wird dort ignoriert, und ein Hinweis
+  erklärt das.
 - Im Bericht steht Kz 39 mit **negativem Vorzeichen**, weil es abgezogen wird. In ELSTER trägst du den
   Betrag in Kz 39 als **positive Zahl** ein.
 - Kz 83 ist der verbleibende Betrag (Umsatzsteuer minus Vorsteuer) abzüglich Kz 39. Ein negativer Wert ist
-  ein Überschuss zu deinen Gunsten.
+  ein Überschuss zu deinen Gunsten. ELSTER rundet Kz 83 selbst.
 - Der Wert bleibt im Filter stehen, wenn du den Zeitraum wechselst. Setze ihn nach der Dezember-Meldung
   wieder auf 0.
 
@@ -168,7 +169,8 @@ Bericht ab. Das ist normal. Der Bericht weist darauf hin.
 
 **Abgleich mit der Jahreserklärung:** Die zwölf Monate zusammen ergeben die Werte der USt-Jahreserklärung
 für dasselbe Jahr (bis auf wenige Cent durch Rundung), ein Quartal ist die Summe seiner drei Monate. Kz 83
-entspricht dabei dem Ergebnis der Jahreserklärung ohne ihr Vorauszahlungssoll.
+entspricht dabei dem Ergebnis der Jahreserklärung ohne ihr Vorauszahlungssoll (bei Sondervorauszahlung ist
+die Summe um Kz 39 kleiner).
 
 ## Konten zuordnen
 
@@ -229,7 +231,8 @@ nicht bezahlt sind.
 
 1. Alle Hinweise in EÜR geprüft oder verstanden.
 2. EÜR-Zahlen in WISO übertragen, Gewinn mit Zeile 97 verglichen.
-3. USt-Voranmeldung: Zeitraum (Monat oder Quartal), Grundlage (Ist/Soll) und bei Dezember/IV. Quartal die Sondervorauszahlung geprüft, Kennzahlen mit ELSTER/WISO verglichen.
+3. USt-Voranmeldung: Zeitraum (Monat oder Quartal), Grundlage (Ist/Soll) und bei Monatsmeldung im
+   Dezember die Sondervorauszahlung geprüft, Kennzahlen mit ELSTER/WISO verglichen.
 4. USt-Jahreserklärung: Grundlage (Ist/Soll) und Vorauszahlungssoll geprüft, Kennzahlen mit WISO verglichen.
 5. AVEÜR: Gruppen der Anlagenkategorien gesetzt, Summe AfA stimmt mit EÜR Zeile 33.
 6. Bei Unsicherheit: Steuerberater fragen.

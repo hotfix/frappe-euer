@@ -133,7 +133,9 @@ class TestUStVA(IntegrationTestCase):
 		self.assertEqual(kz["39"][1], -100)
 		self.assertEqual(kz["83"][1], -52.5)
 		q4 = by_kz(run(f"{Y}-10-01", f"{Y}-12-31", basis="Ist", sondervorauszahlung=100)[1])
-		self.assertEqual(q4["83"][1], -52.5)
+		self.assertEqual(q4["39"][1], 0)  # a quarter never deducts Kz 39
+		self.assertEqual(q4["83"][1], 47.5)
+		self.assertIn("monthly filers", run(f"{Y}-10-01", f"{Y}-12-31", sondervorauszahlung=100)[2])
 
 	def test_83_sign(self):
 		kz = by_kz(month(1, basis="Ist")[1])
@@ -195,5 +197,6 @@ class TestUStVA(IntegrationTestCase):
 		self.assertFalse(is_ustva_period(f"{Y}-01-15", f"{Y}-02-14"))
 		self.assertFalse(is_ustva_period(f"{Y}-01-01", f"{Y}-12-31"))
 		# Kz 39 follows the calendar year, not a Jul-Jun fiscal year
-		self.assertTrue(is_last_period(f"{Y}-12-31"))
-		self.assertFalse(is_last_period(f"{Y}-06-30"))
+		self.assertTrue(is_last_period(f"{Y}-12-01", f"{Y}-12-31"))
+		self.assertFalse(is_last_period(f"{Y}-10-01", f"{Y}-12-31"))  # IV. quarter
+		self.assertFalse(is_last_period(f"{Y}-06-01", f"{Y}-06-30"))
