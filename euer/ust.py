@@ -212,7 +212,8 @@ def _row(kz, label, base=None, tax=None, bold=False, indent=0, line=""):
 		"base": flt(base, 2) if base is not None else None,
 		"tax": flt(tax, 2) if tax is not None else None,
 		"bold": bold,
-		"indent": indent,
+		# not "indent": Frappe turns reports with an indent key into a collapsible tree ("Set Level")
+		"level": indent,
 	}
 
 

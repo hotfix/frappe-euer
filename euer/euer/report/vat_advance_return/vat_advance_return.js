@@ -58,6 +58,9 @@ frappe.query_reports["VAT Advance Return"] = {
 				__("Show postings on the tax accounts", null, "EUER")
 			);
 		}
+		if (column.fieldname === "label" && data.level) {
+			value = `<span style="padding-left: ${data.level * 1.5}em">${value}</span>`;
+		}
 		if (data.bold) value = `<b>${value}</b>`;
 		return value;
 	},
