@@ -3,7 +3,7 @@
  "idx": 0,
  "owner": "Administrator",
  "creation": "2026-11-30 18:00:00.000000",
- "modified": "2026-12-01 20:00:00.000000",
+ "modified": "2026-12-02 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "EUER",
  "doctype": "Workspace",
@@ -19,7 +19,7 @@
  "icon": "file-text",
  "indicator_color": "blue",
  "sequence_id": 102.0,
- "content": "[{\"id\": \"euer_h_0\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Einnahmenüberschussrechnung</b></span>\", \"col\": 12}}, {\"id\": \"euer_p_0\", \"type\": \"paragraph\", \"data\": {\"text\": \"Gewinnermittlung nach § 4 Abs. 3 EStG (Ist-Prinzip: Einnahmen und Ausgaben zählen bei Zahlung). Die Berichte liefern die Werte für Anlage EÜR, Anlage AVEÜR und die USt-Jahreserklärung zum Übertragen in WISO oder ELSTER. Zuerst Konten in der EÜR-Kontenzuordnung prüfen, Steuerkonten in den EÜR-Einstellungen.\", \"col\": 12}}, {\"id\": \"euer_sc_0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EÜR (Anlage EÜR)\", \"col\": 3}}, {\"id\": \"euer_sc_1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"USt-Jahreserklärung\", \"col\": 3}}, {\"id\": \"euer_sc_2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Anlageverzeichnis (AVEÜR)\", \"col\": 3}}, {\"id\": \"euer_sc_3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EÜR-Kontenzuordnung\", \"col\": 3}}, {\"id\": \"euer_sc_4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EÜR-Einstellungen\", \"col\": 3}}]",
+ "content": "[{\"id\": \"euer_h_0\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Einnahmenüberschussrechnung</b></span>\", \"col\": 12}}, {\"id\": \"euer_p_0\", \"type\": \"paragraph\", \"data\": {\"text\": \"Gewinnermittlung nach § 4 Abs. 3 EStG (Ist-Prinzip: Einnahmen und Ausgaben zählen bei Zahlung). Die Berichte liefern die Werte für Anlage EÜR, Anlage AVEÜR und die USt-Jahreserklärung zum Übertragen in WISO oder ELSTER. Zuerst Konten in der EÜR-Kontenzuordnung prüfen, Steuerkonten in den EÜR-Einstellungen.\", \"col\": 12}}, {\"id\": \"euer_sc_0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EÜR (Anlage EÜR)\", \"col\": 3}}, {\"id\": \"euer_sc_1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"USt-Jahreserklärung\", \"col\": 3}}, {\"id\": \"euer_sc_2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"USt-Voranmeldung\", \"col\": 3}}, {\"id\": \"euer_sc_3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Anlageverzeichnis (AVEÜR)\", \"col\": 3}}, {\"id\": \"euer_sc_4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EÜR-Kontenzuordnung\", \"col\": 3}}, {\"id\": \"euer_sc_5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EÜR-Einstellungen\", \"col\": 3}}]",
  "charts": [],
  "number_cards": [],
  "shortcuts": [
@@ -35,6 +35,13 @@
    "link_to": "VAT Annual Return",
    "report_ref_doctype": "GL Entry",
    "label": "USt-Jahreserklärung",
+   "doc_view": ""
+  },
+  {
+   "type": "Report",
+   "link_to": "VAT Advance Return",
+   "report_ref_doctype": "GL Entry",
+   "label": "USt-Voranmeldung",
    "doc_view": ""
   },
   {

@@ -1,7 +1,7 @@
 # EÜR: Deine Steuerzahlen aus ERPNext
 
 Diese Anleitung zeigt, wie du aus deiner Buchhaltung in ERPNext die Zahlen für die Anlage EÜR, die
-Umsatzsteuer-Jahreserklärung und das Anlageverzeichnis (AVEÜR) holst und in dein Steuerprogramm (zum Beispiel
+Umsatzsteuer-Voranmeldung, die Umsatzsteuer-Jahreserklärung und das Anlageverzeichnis (AVEÜR) holst und in dein Steuerprogramm (zum Beispiel
 WISO) überträgst. Die Bezeichnungen entsprechen der deutschen Oberfläche von ERPNext v16.
 
 **Wichtig:** Die App ist eine Rechenhilfe und keine Steuerberatung. Prüfe die Zahlen, bevor du etwas an das
@@ -13,6 +13,7 @@ Finanzamt schickst, und vergleiche die Kennzahlen mit dem Formular oder der Mask
 
 - **EÜR**: die Anlage EÜR.
 - **USt-Jahreserklärung**: die Zahlen für die Umsatzsteuer-Jahreserklärung.
+- **USt-Voranmeldung**: die Zahlen für die monatliche oder vierteljährliche Umsatzsteuer-Voranmeldung.
 - **Anlageverzeichnis (AVEÜR)**: die Anlage AVEÜR mit deinem persönlichen Anlagespiegel.
 - **EÜR-Kontenzuordnung**: welches Konto in welche Zeile der EÜR gehört.
 - **EÜR-Einstellungen**: Steuerkonten, steuerfreie Erlöse, Soll-Versteuerung.
@@ -87,7 +88,7 @@ Ausgabe direkt auf das passende Aufwandskonto.
 - **Soll-Versteuerung**: Die Umsatzsteuer zählt zum Rechnungsdatum.
 
 Trage deine Art in **EÜR-Einstellungen** unter **Soll-Versteuerung** ein (angehakt = Soll, nicht angehakt =
-Ist). Im Bericht **USt-Jahreserklärung** kannst du die **Grundlage** für einen Lauf ändern.
+Ist). In den Berichten **USt-Jahreserklärung** und **USt-Voranmeldung** kannst du die **Grundlage** für einen Lauf ändern.
 
 Die Vorsteuer (gezahlte Umsatzsteuer auf Einkäufe) wird in beiden Fällen zum Datum der Eingangsrechnung
 genommen. Deshalb kann die Vorsteuer in der USt-Erklärung (Kz 320) von Zeile 57 der EÜR abweichen. Die EÜR
@@ -113,6 +114,61 @@ Der Bericht zeigt Kennzahl, Zeile im Formular, Bemessungsgrundlage und Steuer, z
 **Bekannte Lücken:** Kz 877/878 (weitere § 13b-Fälle) und Kz 157 (Umsätze zu 0 %) fehlen. Bei § 13b wird mit
 19 % gerechnet. Rechnungen mit gemischten Steuersätzen oder teils steuerfreien Positionen werden nach einer
 einfachen Regel aufgeteilt. Prüfe solche Fälle von Hand.
+
+## USt-Voranmeldung
+
+Der Bericht **USt-Voranmeldung** liefert die Zahlen für die Umsatzsteuer-Voranmeldung (monatlich oder
+vierteljährlich), die du in ELSTER oder WISO einträgst. Er rechnet mit denselben Buchungen und Regeln wie
+die USt-Jahreserklärung, zeigt aber nur einen Monat oder ein Quartal und die Kennzahlen des
+Voranmeldungsformulars: Kz 41, 43, 48, 81, 86, 89, 93, 45, 46/47 bei den Umsätzen, dann die Umsatzsteuer
+insgesamt, die Vorsteuer (Kz 66, 61, 62, 67), den verbleibenden Betrag, Kz 39 und das Ergebnis in Kz 83.
+
+**So gehst du vor:**
+
+1. Bericht öffnen. Er startet mit dem **Vormonat**, weil du meist den letzten Monat meldest. Für ein
+   Quartal oder einen anderen Monat änderst du **Geschäftsjahr** und **Zeitraum** (Monat 01 bis 12 oder
+   Quartal I bis IV).
+2. Die **Hinweise** über der Tabelle prüfen, wie bei den anderen Berichten (nicht zugeordnete Erlöse ohne
+   Umsatzsteuer, Steuerkonten ohne Art).
+3. Die Werte Kennzahl für Kennzahl in ELSTER oder WISO übertragen. Ein Klick auf einen Steuerbetrag zeigt
+   die Buchungen auf den zugehörigen Steuerkonten. Bei Ist-Versteuerung gibt es diesen Link für Kz 81 und
+   86 nicht, weil dort die Umsatzsteuer nach Zahlung gezählt wird.
+
+**Ist oder Soll:** Die Grundlage kommt aus den **EÜR-Einstellungen** (Soll-Versteuerung) und lässt sich im
+Bericht über den Filter **Grundlage** für einen Lauf ändern. Bei Ist zählt die Umsatzsteuer auf deine
+Verkäufe zum Zahlungsdatum. Eine Teilzahlung verteilt sich anteilig auf die Monate der Zahlungen. Vorsteuer,
+innergemeinschaftlicher Erwerb, § 13b und Einfuhrumsatzsteuer zählen zum Buchungsdatum der Rechnung. Bei
+Soll zählt alles zum Rechnungsdatum. Die Basis steht oben im Bericht und in der ersten Tabellenzeile.
+
+**Sondervorauszahlung (Kz 39):** Wenn du eine Dauerfristverlängerung hast, zahlst du eine
+Sondervorauszahlung, die du mit der letzten Voranmeldung des Jahres verrechnest. Gib den Betrag im Filter
+**Sondervorauszahlung (Kz 39)** ein.
+
+- Die App zieht ihn nur ab, wenn der Zeitraum am **31. Dezember** endet (Dezember oder IV. Quartal). In
+  allen anderen Zeiträumen steht Kz 39 auf 0, und ein Hinweis erklärt das.
+- Im Bericht steht Kz 39 mit **negativem Vorzeichen**, weil es abgezogen wird. In ELSTER trägst du den
+  Betrag in Kz 39 als **positive Zahl** ein.
+- Kz 83 ist der verbleibende Betrag (Umsatzsteuer minus Vorsteuer) abzüglich Kz 39. Ein negativer Wert ist
+  ein Überschuss zu deinen Gunsten.
+- Der Wert bleibt im Filter stehen, wenn du den Zeitraum wechselst. Setze ihn nach der Dezember-Meldung
+  wieder auf 0.
+
+**Bemessungsgrundlagen und Cent:** Der Bericht zeigt alle Beträge mit Cent. ELSTER erwartet die
+Bemessungsgrundlagen der Kz 41 bis 89 in **vollen Euro** und schneidet die Cent ab. Die Steuer zu Kz 81 und
+86 berechnet ELSTER selbst aus der Bemessungsgrundlage. Deshalb weicht sie um wenige Cent von der Steuer im
+Bericht ab. Das ist normal. Der Bericht weist darauf hin.
+
+**Warnungen:**
+
+- Wählst du einen Zeitraum, der kein Kalendermonat und kein Kalendervierteljahr ist (zum Beispiel das ganze
+  Jahr oder 15.01. bis 14.02.), erscheint eine fett gedruckte Warnung. Kz 39 und Kz 83 bleiben dann leer.
+  Wähle einen Monat oder ein Quartal.
+- Die Hinweise zu nicht zugeordneten Erlösen und Steuerkonten ohne Art sind dieselben wie in der
+  USt-Jahreserklärung.
+
+**Abgleich mit der Jahreserklärung:** Die zwölf Monate zusammen ergeben die Werte der USt-Jahreserklärung
+für dasselbe Jahr (bis auf wenige Cent durch Rundung), ein Quartal ist die Summe seiner drei Monate. Kz 83
+entspricht dabei dem Ergebnis der Jahreserklärung ohne ihr Vorauszahlungssoll.
 
 ## Konten zuordnen
 
@@ -173,6 +229,7 @@ nicht bezahlt sind.
 
 1. Alle Hinweise in EÜR geprüft oder verstanden.
 2. EÜR-Zahlen in WISO übertragen, Gewinn mit Zeile 97 verglichen.
-3. USt-Jahreserklärung: Grundlage (Ist/Soll) und Vorauszahlungssoll geprüft, Kennzahlen mit WISO verglichen.
-4. AVEÜR: Gruppen der Anlagenkategorien gesetzt, Summe AfA stimmt mit EÜR Zeile 33.
-5. Bei Unsicherheit: Steuerberater fragen.
+3. USt-Voranmeldung: Zeitraum (Monat oder Quartal), Grundlage (Ist/Soll) und bei Dezember/IV. Quartal die Sondervorauszahlung geprüft, Kennzahlen mit ELSTER/WISO verglichen.
+4. USt-Jahreserklärung: Grundlage (Ist/Soll) und Vorauszahlungssoll geprüft, Kennzahlen mit WISO verglichen.
+5. AVEÜR: Gruppen der Anlagenkategorien gesetzt, Summe AfA stimmt mit EÜR Zeile 33.
+6. Bei Unsicherheit: Steuerberater fragen.

@@ -42,6 +42,9 @@ msgstr "EÜR Buchungen"
 msgid "VAT Annual Return"
 msgstr "USt-Jahreserklärung"
 
+msgid "VAT Advance Return"
+msgstr "USt-Voranmeldung"
+
 msgid "EUER Settings"
 msgstr "EÜR-Einstellungen"
 
@@ -355,3 +358,33 @@ msgstr "Zeilenart"
 
 msgid "Sort"
 msgstr "Sortierung"
+
+msgid "Period: {0} to {1}"
+msgstr "Zeitraum: {0} bis {1}"
+
+msgid "ELSTER takes the tax bases of Kz 41 to 89 in full euros (cents are cut off) and computes the tax of Kz 81 and 86 itself; small cent differences to the tax shown here are normal."
+msgstr "ELSTER erwartet die Bemessungsgrundlagen der Kz 41 bis 89 in vollen Euro (Cent werden abgeschnitten) und berechnet die Steuer zu Kz 81 und 86 selbst. Kleine Cent-Abweichungen zur hier gezeigten Steuer sind normal."
+
+msgid "Enter the Sondervorauszahlung in ELSTER as a positive amount in Kz 39."
+msgstr "Die Sondervorauszahlung trägst du in ELSTER als positiven Betrag in Kz 39 ein."
+
+msgid "Kz 39 (Sondervorauszahlung) is only deducted in the last advance return of the calendar year (December or IV. quarter)."
+msgstr "Kz 39 (Sondervorauszahlung) wird nur in der letzten Voranmeldung des Kalenderjahres abgezogen (Dezember oder IV. Quartal)."
+
+msgid "Ist: only the VAT on own sales counts at payment date; input VAT, EU acquisition, § 13b and import VAT count at the invoice posting date."
+msgstr "Ist: Nur die Umsatzsteuer auf eigene Verkäufe zählt zum Zahlungsdatum. Vorsteuer, innergemeinschaftlicher Erwerb, § 13b und Einfuhrumsatzsteuer zählen zum Buchungsdatum der Rechnung."
+
+msgid "Figures for the VAT advance return (USt-Voranmeldung): transfer each Kennzahl to ELSTER / WISO. Click a tax amount to see the postings on its tax accounts."
+msgstr "Werte für die Umsatzsteuer-Voranmeldung: jede Kennzahl in ELSTER / WISO übertragen. Ein Klick auf einen Steuerbetrag zeigt die Buchungen auf den Steuerkonten."
+
+msgid "A VAT advance return covers one calendar month or quarter. For this period Kz 39 and Kz 83 are not shown; choose a month or quarter."
+msgstr "Eine Voranmeldung umfasst einen Kalendermonat oder ein Kalendervierteljahr. Für diesen Zeitraum werden Kz 39 und Kz 83 nicht angezeigt; wähle einen Monat oder ein Quartal."
+
+msgid "Kz 83 Advance Payment / Surplus"
+msgstr "Kz 83 Vorauszahlung / Überschuss"
+
+msgid "Sondervorauszahlung (Kz 39)"
+msgstr "Sondervorauszahlung (Kz 39)"
+
+msgid "Deducted only in the last advance return of the calendar year (December / IV. quarter)"
+msgstr "Wird nur in der letzten Voranmeldung des Kalenderjahres abgezogen (Dezember / IV. Quartal)"

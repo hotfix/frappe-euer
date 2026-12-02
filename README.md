@@ -26,6 +26,10 @@ Compare them with the form or the mask of your tax software before you submit an
 - **Report "USt-Jahreserklärung":** the figures of the annual VAT return with the Kennzahlen and form lines
   of USt 2 A (2024/2025), on Ist basis (payment date) or Soll basis (invoice date). Kz 820 (final payment or
   refund) is calculated from your assessed advance payments.
+- **Report "USt-Voranmeldung" (VAT Advance Return):** the figures of the monthly or quarterly VAT advance
+  return with the Kennzahlen of the UStVA form (41, 43, 48, 81, 86, 89, 93, 45, 46/47, 66, 61, 62, 67, 39,
+  83), on Ist or Soll basis. Opens on the previous month; Kz 39 (Sondervorauszahlung) is deducted only in
+  the last return of the calendar year. The twelve months add up to the annual return.
 - **Report "Anlageverzeichnis (AVEÜR)":** the asset register of the form (intangible and movable assets:
   Kfz, office equipment, other; special depreciation; Kz 490) from ERPNext Assets and their depreciation,
   plus a personal asset register (Anlagespiegel) with book value at the start, additions, depreciation,

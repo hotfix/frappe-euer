@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Report *USt-Voranmeldung* (VAT Advance Return) with the Kennzahlen of the UStVA form for a month or a
+  quarter, on Ist or Soll basis. It opens on the previous month, takes a Sondervorauszahlung (Kz 39) that is
+  deducted only in the last return of the calendar year, warns when the period is no month or quarter, and
+  notes that ELSTER takes full euros. The months add up to the annual return. Workspace shortcut, sidebar
+  entry, German translation and a chapter in the German guide.
+
 ## [0.1.0] - 2026-12-02
 
 First release.
