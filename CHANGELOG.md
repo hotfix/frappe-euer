@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Added
 
 - Report *USt-Voranmeldung* (VAT Advance Return) with the Kennzahlen of the UStVA form for a month or a
@@ -51,5 +53,6 @@ First release.
 - Only SKR03 is mapped by default, SKR04 is not.
 - Special depreciation (Sonder-AfA) needs an account 4850 of type Depreciation, mapped to line 34.
 
-[Unreleased]: https://github.com/hotfix/frappe-euer/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/hotfix/frappe-euer/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/hotfix/frappe-euer/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/hotfix/frappe-euer/releases/tag/v0.1.0
