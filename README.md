@@ -1,3 +1,5 @@
+<img src="euer/public/images/logo.png" alt="" width="96" align="right">
+
 # EÜR
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)

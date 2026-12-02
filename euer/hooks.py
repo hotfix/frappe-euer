@@ -7,6 +7,16 @@ app_license = "GPLv3"
 
 required_apps = ["frappe/erpnext"]
 
+add_to_apps_screen = [
+	{
+		"name": "euer",
+		"logo": "/assets/euer/images/logo.png",
+		"title": "EÜR",
+		"route": "/desk/euer",
+		"has_permission": "euer.install.has_app_permission",
+	}
+]
+
 # shared period / fiscal year filters of the four reports
 app_include_js = "/assets/euer/js/euer_filters.js"
 

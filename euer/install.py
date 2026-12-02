@@ -28,3 +28,8 @@ def before_uninstall() -> None:
 	# Uninstall drops the mapping and settings tables. The markers would make a later install
 	# skip every company, so they go too.
 	frappe.db.delete("DefaultValue", {"defkey": ("in", (defaults.MARKER, defaults.TAX_MARKER))})
+
+
+def has_app_permission() -> bool:
+	"""Apps-screen tile for users who can read GL Entries (the EÜR reports)."""
+	return bool(frappe.has_permission("GL Entry", "read"))
