@@ -353,3 +353,126 @@ def form_rows(res: UStResult) -> list[dict]:
 			),
 		]
 	return rows
+
+
+def ustva_rows(res: UStResult, sondervorauszahlung: float = 0, last_period: bool = False) -> list[dict]:
+	"""Report rows with the Kennzahlen of the USt-Voranmeldung (UStVA).
+
+	Kz 39 (Sondervorauszahlung) is subtracted only in the period that ends on the last day of the
+	fiscal year (December / IV. quarter); in all other periods it is shown as 0.
+	"""
+	b, t, row = res.base, res.tax, _row
+	output = flt(sum(t.get(k, 0) for k in OUTPUT_KINDS), 2)
+	inputs = flt(sum(t.get(k, 0) for k in INPUT_KINDS), 2)
+	remaining = flt(output - inputs, 2)
+	sv = flt(sondervorauszahlung, 2) if last_period else 0.0
+	unclassified = flt(sum(res.unclassified.values()), 2)
+	basis = (
+		"Besteuerung nach vereinbarten Entgelten (Soll)"
+		if res.soll
+		else "Besteuerung nach vereinnahmten Entgelten (Ist)"
+	)
+	rows = [
+		row("", basis, bold=True),
+		row("", "Lieferungen und sonstige Leistungen", bold=True),
+		row(
+			"41",
+			"Steuerfreie innergemeinschaftliche Lieferungen an Abnehmer mit USt-IdNr.",
+			b.get(IGL, 0),
+			indent=1,
+		),
+		row(
+			"43",
+			"Weitere steuerfreie Umsätze mit Vorsteuerabzug (z. B. Ausfuhrlieferungen)",
+			b.get(EXPORT, 0),
+			indent=1,
+		),
+		row("48", "Steuerfreie Umsätze ohne Vorsteuerabzug", b.get(TAX_FREE_NO_INPUT, 0), indent=1),
+		row(
+			"81",
+			"Steuerpflichtige Umsätze zum Steuersatz von 19 %",
+			b.get("USt 19", 0),
+			t.get("USt 19", 0),
+			indent=1,
+		),
+		row(
+			"86",
+			"Steuerpflichtige Umsätze zum Steuersatz von 7 %",
+			b.get("USt 7", 0),
+			t.get("USt 7", 0),
+			indent=1,
+		),
+	]
+	if unclassified:
+		rows.append(
+			row("", "Nicht zugeordnete Erlöse ohne Umsatzsteuer (siehe Hinweise)", unclassified, indent=1)
+		)
+	rows += [
+		row("", "Innergemeinschaftliche Erwerbe", bold=True),
+		row(
+			"89",
+			"Steuerpflichtige innergemeinschaftliche Erwerbe zum Steuersatz von 19 %",
+			b.get("EU-Erwerb USt 19", 0),
+			t.get("EU-Erwerb USt 19", 0),
+			indent=1,
+		),
+		row(
+			"93",
+			"Steuerpflichtige innergemeinschaftliche Erwerbe zum Steuersatz von 7 %",
+			b.get("EU-Erwerb USt 7", 0),
+			t.get("EU-Erwerb USt 7", 0),
+			indent=1,
+		),
+		row("", "Ergänzende Angaben zu Umsätzen", bold=True),
+		row(
+			"45",
+			"Übrige nicht steuerbare Umsätze (Leistungsort nicht im Inland)",
+			b.get(NOT_TAXABLE, 0),
+			indent=1,
+		),
+		row("", "Leistungsempfänger als Steuerschuldner (§ 13b UStG)", bold=True),
+		row(
+			"46/47",
+			"Sonstige Leistungen nach § 13b Abs. 1 UStG eines im übrigen Gemeinschaftsgebiet "
+			"ansässigen Unternehmers",
+			b.get("13b USt", 0),
+			t.get("13b USt", 0),
+			indent=1,
+		),
+		row("", "Umsatzsteuer", tax=output, bold=True),
+		row("", "Abziehbare Vorsteuerbeträge", bold=True),
+		row(
+			"66",
+			"Vorsteuerbeträge aus Rechnungen von anderen Unternehmern",
+			tax=t.get("Vorsteuer 19", 0) + t.get("Vorsteuer 7", 0),
+			indent=1,
+		),
+		row(
+			"61",
+			"Vorsteuerbeträge aus dem innergemeinschaftlichen Erwerb von Gegenständen",
+			tax=t.get("EU-Erwerb Vorsteuer", 0),
+			indent=1,
+		),
+		row("62", "Entstandene Einfuhrumsatzsteuer", tax=t.get("EUSt", 0), indent=1),
+		row(
+			"67",
+			"Vorsteuerbeträge aus Leistungen im Sinne des § 13b UStG",
+			tax=t.get("13b Vorsteuer", 0),
+			indent=1,
+		),
+		row("", "Vorsteuerbeträge", tax=inputs, bold=True),
+		row("", "Verbleibender Betrag", tax=remaining, bold=True),
+		row(
+			"39",
+			"abzüglich Sondervorauszahlung (nur in der letzten Voranmeldung des Jahres)",
+			tax=-sv,
+			indent=1,
+		),
+		row(
+			"83",
+			"Verbleibende Umsatzsteuer-Vorauszahlung / Überschuss (-)",
+			tax=flt(remaining - sv, 2),
+			bold=True,
+		),
+	]
+	return rows

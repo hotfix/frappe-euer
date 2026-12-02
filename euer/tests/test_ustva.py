@@ -1,0 +1,152 @@
+"""USt-Voranmeldung (report VAT Advance Return). Postings in 2037."""
+
+import frappe
+from frappe.tests import IntegrationTestCase
+
+from euer.defaults import ensure_default_tax_accounts
+from euer.euer.report.vat_advance_return.vat_advance_return import execute as ustva_report
+from euer.euer.report.vat_annual_return.vat_annual_return import execute as vat_report
+from euer.tests.test_engine import bank, discount_account, invoice, payment, setup_masters
+from euer.tests.test_mapping import COMPANY, make_company
+from euer.tests.test_reports import tax7
+from euer.ust import UStResult, ustva_rows
+
+Y = 2037
+MONTH_END = {1: 31, 2: 28, 3: 31, 4: 30, 5: 31, 6: 30, 7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31}
+# UStVA Kennzahl -> USt 2 A Kennzahl of the annual report
+TO_ANNUAL = {
+	"81": "177",
+	"86": "275",
+	"41": "741",
+	"89": "781",
+	"93": "793",
+	"46/47": "846/847",
+	"66": "320",
+	"61": "761",
+	"62": "762",
+	"67": "467",
+}
+
+
+def by_kz(rows):
+	return {r["kennzahl"]: (r["base"], r["tax"]) for r in rows if r["kennzahl"]}
+
+
+def run(from_date, to_date, **extra):
+	return ustva_report({"company": COMPANY, "from_date": from_date, "to_date": to_date, **extra})
+
+
+def month(m, **extra):
+	return run(f"{Y}-{m:02d}-01", f"{Y}-{m:02d}-{MONTH_END[m]}", **extra)
+
+
+def add(a, b):
+	return None if a is None and b is None else (a or 0) + (b or 0)
+
+
+class TestUStVA(IntegrationTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		make_company()
+		setup_masters()
+		bank()
+		discount_account()
+		ensure_default_tax_accounts(COMPANY, force=True)
+		si1 = invoice("Sales Invoice", 1000, f"{Y}-01-15")
+		si2 = invoice("Sales Invoice", 333.33, f"{Y}-02-20", taxes=tax7())
+		si3 = invoice("Sales Invoice", 250, f"{Y}-05-05")
+		pi1 = invoice("Purchase Invoice", 400, f"{Y}-01-20")
+		pi2 = invoice("Purchase Invoice", 77.77, f"{Y}-06-03")
+		# partial payment spanning two months
+		payment("Customer", f"{Y}-01-31", 500, [(si1, 500)])
+		payment("Customer", f"{Y}-02-10", 690, [(si1, 690)])
+		payment("Customer", f"{Y}-03-01", 356.66, [(si2, 356.66)])
+		payment("Customer", f"{Y}-12-20", 297.5, [(si3, 297.5)])
+		payment("Supplier", f"{Y}-02-01", 476, [(pi1, 476)])
+		payment("Supplier", f"{Y}-07-01", 92.55, [(pi2, 92.55)])
+
+	def test_months_sum_to_annual(self):
+		for basis in ("Ist", "Soll"):
+			annual = by_kz(
+				vat_report(
+					{"company": COMPANY, "from_date": f"{Y}-01-01", "to_date": f"{Y}-12-31", "basis": basis}
+				)[1]
+			)
+			total = {}
+			for m in range(1, 13):
+				for kz, (b, t) in by_kz(month(m, basis=basis)[1]).items():
+					ob, ot = total.get(kz, (None, None))
+					total[kz] = (add(ob, b), add(ot, t))
+			for kz, akz in TO_ANNUAL.items():
+				for i in (0, 1):
+					if annual[akz][i] is None:
+						continue
+					self.assertAlmostEqual(total[kz][i] or 0, annual[akz][i], delta=0.05, msg=f"{basis} {kz}")
+			self.assertAlmostEqual(total["83"][1], annual["816"][1], delta=0.05)
+
+	def test_partial_payment_ist(self):
+		jan, feb = by_kz(month(1, basis="Ist")[1]), by_kz(month(2, basis="Ist")[1])
+		self.assertAlmostEqual(jan["81"][0], 420.17, delta=0.01)
+		self.assertAlmostEqual(feb["81"][0], 579.83, delta=0.01)
+		self.assertEqual(jan["66"], (None, 76))  # Vorsteuer at invoice date
+		soll = by_kz(month(1, basis="Soll")[1])
+		self.assertEqual(soll["81"], (1000, 190))
+
+	def test_quarter_is_three_months(self):
+		for basis in ("Ist", "Soll"):
+			q = by_kz(run(f"{Y}-01-01", f"{Y}-03-31", basis=basis)[1])
+			months = [by_kz(month(m, basis=basis)[1]) for m in (1, 2, 3)]
+			for kz in ("81", "86", "66", "83"):
+				for i in (0, 1):
+					if q[kz][i] is None:
+						continue
+					self.assertAlmostEqual(q[kz][i], sum(x[kz][i] for x in months), delta=0.05)
+
+	def test_sondervorauszahlung_only_in_last_period(self):
+		rows = month(11, basis="Ist", sondervorauszahlung=100)[1]
+		self.assertEqual(by_kz(rows)["39"][1], 0)
+		remaining = next(r["tax"] for r in rows if r["label"].startswith("Verbleibender Betrag"))
+		self.assertEqual(by_kz(rows)["83"][1], remaining)
+		dec = month(12, basis="Ist", sondervorauszahlung=100)[1]
+		kz = by_kz(dec)
+		self.assertEqual(kz["81"], (250, 47.5))
+		self.assertEqual(kz["39"][1], -100)
+		self.assertEqual(kz["83"][1], -52.5)
+		q4 = by_kz(run(f"{Y}-10-01", f"{Y}-12-31", basis="Ist", sondervorauszahlung=100)[1])
+		self.assertEqual(q4["83"][1], -52.5)
+
+	def test_83_sign(self):
+		kz = by_kz(month(1, basis="Ist")[1])
+		# output 420.17 * 19 % = 79.83, input 76
+		self.assertAlmostEqual(kz["83"][1], kz["81"][1] - 76, delta=0.001)
+		self.assertGreater(kz["83"][1], 0)
+
+	def test_soll_setting_switches_basis(self):
+		settings = frappe.get_single("EUER Settings")
+		old = settings.soll_versteuerung
+		try:
+			frappe.db.set_single_value("EUER Settings", "soll_versteuerung", 1)
+			_, rows, message, *_ = month(1)
+			self.assertEqual(by_kz(rows)["81"], (1000, 190))
+			self.assertIn("Soll", message)
+			frappe.db.set_single_value("EUER Settings", "soll_versteuerung", 0)
+			_, rows, message, *_ = month(1)
+			self.assertAlmostEqual(by_kz(rows)["81"][0], 420.17, delta=0.01)
+			self.assertIn("Ist", message)
+		finally:
+			frappe.db.set_single_value("EUER Settings", "soll_versteuerung", old)
+
+	def test_no_data(self):
+		_, rows, message, _, summary, _ = run("2038-01-01", "2038-01-31")
+		kz = by_kz(rows)
+		self.assertEqual(kz["81"], (0, 0))
+		self.assertEqual(kz["83"][1], 0)
+		self.assertIn("ELSTER", message)
+		self.assertEqual(summary[0]["value"], 0)
+
+	def test_rows_without_settings(self):
+		rows = by_kz(ustva_rows(UStResult(), 50, last_period=True))
+		self.assertEqual(rows["39"][1], -50)
+		self.assertEqual(rows["83"][1], -50)
+		self.assertEqual(by_kz(ustva_rows(UStResult(), 50))["83"][1], 0)
