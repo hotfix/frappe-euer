@@ -6,8 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-02
+
+First release.
+
 ### Added
 
+- App logo and a tile on the apps screen.
 - Report *EÜR* (Anlage EÜR) by payment date, with the lines and Kennziffern of the form, section and sum
   rows, filters for company, fiscal year, period (year, quarters, months) and date range, drill-down to the
   bookings behind each line, and a list of warnings.
@@ -37,3 +42,6 @@ All notable changes to this project are documented here. The format follows
   the WISO / ELSTER form.
 - Only SKR03 is mapped by default, SKR04 is not.
 - Special depreciation (Sonder-AfA) needs an account 4850 of type Depreciation, mapped to line 34.
+
+[Unreleased]: https://github.com/hotfix/frappe-euer/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/hotfix/frappe-euer/releases/tag/v0.1.0

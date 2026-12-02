@@ -5,6 +5,7 @@
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 ![Frappe v16](https://img.shields.io/badge/Frappe-v16-0089ff)
 ![ERPNext v16](https://img.shields.io/badge/ERPNext-v16-0089ff)
+[![Release](https://img.shields.io/github/v/release/hotfix/frappe-euer)](https://github.com/hotfix/frappe-euer/releases)
 [![CI](https://github.com/hotfix/frappe-euer/actions/workflows/ci.yml/badge.svg)](https://github.com/hotfix/frappe-euer/actions/workflows/ci.yml)
 
 A Frappe/ERPNext v16 app for German sole traders who use the cash-basis profit calculation
