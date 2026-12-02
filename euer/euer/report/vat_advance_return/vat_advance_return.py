@@ -1,6 +1,6 @@
 import frappe
 from frappe import _
-from frappe.utils import escape_html, flt, formatdate, getdate
+from frappe.utils import add_months, escape_html, flt, formatdate, get_last_day, getdate
 
 from euer.euer.report.vat_annual_return.vat_annual_return import warnings
 from euer.report_utils import intro_html, resolve_period
@@ -13,13 +13,14 @@ def execute(filters=None):
 	currency = frappe.get_cached_value("Company", company, "default_currency")
 	soll = filters.basis == "Soll" if filters.basis else soll_default()
 	res = build_ust(company, from_date, to_date, soll=soll)
-	last = is_last_period(company, to_date)
+	last = is_last_period(to_date)
+	valid = is_ustva_period(from_date, to_date)
 	sv = flt(filters.sondervorauszahlung)
 	rows = [
 		{**r, "currency": currency, "accounts": tax_accounts_of(r, res, soll)}
-		for r in ustva_rows(res, sv, last_period=last)
+		for r in ustva_rows(res, sv, last_period=last, valid_period=valid)
 	]
-	message = get_message(res, soll, currency, from_date, to_date, last, sv)
+	message = get_message(res, soll, currency, from_date, to_date, last, sv, valid)
 	return get_columns(), rows, message, None, get_summary(rows, res, currency), True
 
 
@@ -45,24 +46,24 @@ def tax_accounts_of(row, res, soll) -> list[str]:
 	return sorted(a for a, k in res.tax_accounts.items() if k in kinds)
 
 
-def fiscal_year_end(company, date):
-	from erpnext.accounts.utils import get_fiscal_year
-
-	try:
-		fy = get_fiscal_year(date, company=company, verbose=0)
-	except Exception:
-		fy = None
-	if fy:
-		return getdate(fy[2])
-	return getdate(f"{getdate(date).year}-12-31")
+def is_last_period(to_date) -> bool:
+	"""The period ends on 31 December: the UStVA year is the calendar year (§ 18 UStG), whatever the
+	fiscal year of the company."""
+	to_date = getdate(to_date)
+	return to_date.month == 12 and to_date.day == 31
 
 
-def is_last_period(company, to_date) -> bool:
-	"""The period ends on the last day of the company's fiscal year (December / IV. quarter)."""
-	return getdate(to_date) == fiscal_year_end(company, to_date)
+def is_ustva_period(from_date, to_date) -> bool:
+	"""One calendar month or one calendar quarter."""
+	from_date, to_date = getdate(from_date), getdate(to_date)
+	if from_date.day != 1 or to_date != getdate(get_last_day(to_date)):
+		return False
+	if to_date == getdate(get_last_day(from_date)):
+		return True
+	return from_date.month in (1, 4, 7, 10) and to_date == getdate(get_last_day(add_months(from_date, 2)))
 
 
-def get_message(res, soll, currency, from_date, to_date, last, sv) -> str:
+def get_message(res, soll, currency, from_date, to_date, last, sv, valid=True) -> str:
 	basis = _("Soll (invoice date)") if soll else _("Ist (payment date)")
 	notes = [
 		_("Basis: {0}").format(basis),
@@ -72,10 +73,12 @@ def get_message(res, soll, currency, from_date, to_date, last, sv) -> str:
 			"the tax of Kz 81 and 86 itself; small cent differences to the tax shown here are normal."
 		),
 	]
+	if sv and last and valid:
+		notes.append(_("Enter the Sondervorauszahlung in ELSTER as a positive amount in Kz 39."))
 	if sv and not last:
 		notes.append(
 			_(
-				"Kz 39 (Sondervorauszahlung) is only deducted in the last advance return of the fiscal "
+				"Kz 39 (Sondervorauszahlung) is only deducted in the last advance return of the calendar "
 				"year (December or IV. quarter)."
 			)
 		)
@@ -93,6 +96,12 @@ def get_message(res, soll, currency, from_date, to_date, last, sv) -> str:
 		)
 	)
 	html += "<br>".join(escape_html(n) for n in notes)
+	if not valid:
+		warning = _(
+			"A VAT advance return covers one calendar month or quarter. For this period Kz 39 and "
+			"Kz 83 are not shown; choose a month or quarter."
+		)
+		html += f"<p><b>{escape_html(warning)}</b></p>"
 	items = warnings(res, currency)
 	if items:
 		title = escape_html(_("Notes ({0})").format(len(items)))
@@ -101,7 +110,7 @@ def get_message(res, soll, currency, from_date, to_date, last, sv) -> str:
 
 
 def get_summary(rows, res, currency):
-	final = next(r["tax"] for r in rows if r["kennzahl"] == "83")
+	final = next(r["tax"] for r in rows if r["kennzahl"] == "83") or 0
 	count = len(res.unclassified) + len(res.unknown_tax_accounts)
 	return [
 		{

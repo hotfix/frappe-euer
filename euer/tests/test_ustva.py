@@ -5,10 +5,11 @@ from frappe.tests import IntegrationTestCase
 
 from euer.defaults import ensure_default_tax_accounts
 from euer.euer.report.vat_advance_return.vat_advance_return import execute as ustva_report
+from euer.euer.report.vat_advance_return.vat_advance_return import is_last_period, is_ustva_period
 from euer.euer.report.vat_annual_return.vat_annual_return import execute as vat_report
-from euer.tests.test_engine import bank, discount_account, invoice, payment, setup_masters
+from euer.tests.test_engine import acc, bank, discount_account, invoice, journal, payment, setup_masters
 from euer.tests.test_mapping import COMPANY, make_company
-from euer.tests.test_reports import tax7
+from euer.tests.test_reports import ptax, tax7, tax_account
 from euer.ust import UStResult, ustva_rows
 
 Y = 2037
@@ -52,7 +53,25 @@ class TestUStVA(IntegrationTestCase):
 		setup_masters()
 		bank()
 		discount_account()
+		for number, name in (
+			("1774", "USt innergem. Erwerb 19"),
+			("1574", "Vorsteuer innergem. Erwerb 19"),
+			("1787", "USt 13b"),
+			("1577", "Vorsteuer 13b"),
+			("1588", "Einfuhrumsatzsteuer"),
+		):
+			tax_account(number, name)
 		ensure_default_tax_accounts(COMPANY, force=True)
+		pi = "Purchase Invoice"
+		invoice(pi, 1000, f"{Y}-04-02", taxes=[ptax("1774", 19, deduct=True), ptax("1574", 19)])
+		invoice(pi, 200, f"{Y}-04-03", taxes=[ptax("1787", 19, deduct=True), ptax("1577", 19)])
+		journal(
+			f"{Y}-04-04",
+			[
+				{"account": acc("1588"), "debit_in_account_currency": 50},
+				{"account": bank(), "credit_in_account_currency": 50},
+			],
+		)
 		si1 = invoice("Sales Invoice", 1000, f"{Y}-01-15")
 		si2 = invoice("Sales Invoice", 333.33, f"{Y}-02-20", taxes=tax7())
 		si3 = invoice("Sales Invoice", 250, f"{Y}-05-05")
@@ -150,3 +169,31 @@ class TestUStVA(IntegrationTestCase):
 		self.assertEqual(rows["39"][1], -50)
 		self.assertEqual(rows["83"][1], -50)
 		self.assertEqual(by_kz(ustva_rows(UStResult(), 50))["83"][1], 0)
+
+	def test_eu_acquisition_13b_and_import_vat(self):
+		kz = by_kz(month(4, basis="Ist")[1])
+		self.assertEqual(kz["89"], (1000, 190))
+		self.assertEqual(kz["61"], (None, 190))
+		self.assertEqual(kz["46/47"], (200, 38))
+		self.assertEqual(kz["67"], (None, 38))
+		self.assertEqual(kz["62"], (None, 50))
+		self.assertEqual(kz["83"][1], -50)  # 228 output - 278 input
+
+	def test_whole_year_has_no_39_and_83(self):
+		_, rows, message, _, summary, _ = run(f"{Y}-01-01", f"{Y}-12-31", sondervorauszahlung=100)
+		kz = by_kz(rows)
+		self.assertEqual((kz["39"][1], kz["83"][1]), (None, None))
+		self.assertIn("one calendar month or quarter", message)
+		self.assertEqual(summary[0]["value"], 0)
+		self.assertIsNotNone(next(r["tax"] for r in rows if r["label"] == "Verbleibender Betrag"))
+		self.assertNotIn("calendar month or quarter. For", month(5)[2])
+
+	def test_period_checks(self):
+		self.assertTrue(is_ustva_period(f"{Y}-02-01", f"{Y}-02-28"))
+		self.assertTrue(is_ustva_period(f"{Y}-04-01", f"{Y}-06-30"))
+		self.assertFalse(is_ustva_period(f"{Y}-02-01", f"{Y}-04-30"))  # not a calendar quarter
+		self.assertFalse(is_ustva_period(f"{Y}-01-15", f"{Y}-02-14"))
+		self.assertFalse(is_ustva_period(f"{Y}-01-01", f"{Y}-12-31"))
+		# Kz 39 follows the calendar year, not a Jul-Jun fiscal year
+		self.assertTrue(is_last_period(f"{Y}-12-31"))
+		self.assertFalse(is_last_period(f"{Y}-06-30"))

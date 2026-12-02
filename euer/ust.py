@@ -355,17 +355,20 @@ def form_rows(res: UStResult) -> list[dict]:
 	return rows
 
 
-def ustva_rows(res: UStResult, sondervorauszahlung: float = 0, last_period: bool = False) -> list[dict]:
+def ustva_rows(
+	res: UStResult, sondervorauszahlung: float = 0, last_period: bool = False, valid_period: bool = True
+) -> list[dict]:
 	"""Report rows with the Kennzahlen of the USt-Voranmeldung (UStVA).
 
 	Kz 39 (Sondervorauszahlung) is subtracted only in the period that ends on the last day of the
-	fiscal year (December / IV. quarter); in all other periods it is shown as 0.
+	calendar year (December / IV. quarter); in all other periods it is shown as 0. When the range is
+	no UStVA period (one month or quarter), Kz 39 and Kz 83 stay empty.
 	"""
 	b, t, row = res.base, res.tax, _row
 	output = flt(sum(t.get(k, 0) for k in OUTPUT_KINDS), 2)
 	inputs = flt(sum(t.get(k, 0) for k in INPUT_KINDS), 2)
 	remaining = flt(output - inputs, 2)
-	sv = flt(sondervorauszahlung, 2) if last_period else 0.0
+	sv = flt(sondervorauszahlung, 2) if last_period and valid_period else 0.0
 	unclassified = flt(sum(res.unclassified.values()), 2)
 	basis = (
 		"Besteuerung nach vereinbarten Entgelten (Soll)"
@@ -465,13 +468,13 @@ def ustva_rows(res: UStResult, sondervorauszahlung: float = 0, last_period: bool
 		row(
 			"39",
 			"abzüglich Sondervorauszahlung (nur in der letzten Voranmeldung des Jahres)",
-			tax=-sv,
+			tax=-sv if valid_period else None,
 			indent=1,
 		),
 		row(
 			"83",
 			"Verbleibende Umsatzsteuer-Vorauszahlung / Überschuss (-)",
-			tax=flt(remaining - sv, 2),
+			tax=flt(remaining - sv, 2) if valid_period else None,
 			bold=True,
 		),
 	]

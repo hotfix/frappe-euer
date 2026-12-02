@@ -1,5 +1,21 @@
 // Period filters: public/js/euer_filters.js (shared by all EÜR reports); months and quarters
-// come from its Period select.
+// come from its Period select. Unlike the other reports this one opens on the previous month.
+frappe.provide("euer");
+
+euer.ustva_default_period = function (report) {
+	// keep dates passed in (drill-down, saved URL)
+	if (new URLSearchParams(window.location.search).has("from_date")) return;
+	const today = frappe.datetime.str_to_obj(frappe.datetime.get_today());
+	const first = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+	const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+	const period = String(first.getMonth() + 1).padStart(2, "0");
+	const fy = euer.fy_of_date(euer._iso(first));
+	if (fy) report.get_filter("fiscal_year").set_input(fy);
+	report.get_filter("period").set_input(period);
+	report.get_filter("from_date").set_input(euer._iso(first));
+	report.get_filter("to_date").set_input(euer._iso(last));
+	report.refresh();
+};
 frappe.query_reports["VAT Advance Return"] = {
 	filters: euer.period_filters().concat([
 		{
@@ -18,10 +34,12 @@ frappe.query_reports["VAT Advance Return"] = {
 			label: __("Sondervorauszahlung (Kz 39)"),
 			fieldtype: "Currency",
 			default: 0,
-			description: __("Deducted only in the last advance return of the fiscal year (December / IV. quarter)"),
+			description: __("Deducted only in the last advance return of the calendar year (December / IV. quarter)"),
 		},
 	]),
-	onload: euer.onload,
+	onload(report) {
+		return euer.onload(report).then(() => euer.ustva_default_period(report));
+	},
 	formatter(value, row, column, data, default_formatter) {
 		value = default_formatter(value, row, column, data);
 		if (!data) return value;
