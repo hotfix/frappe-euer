@@ -1,4 +1,4 @@
-<img src="euer/public/images/logo.png" alt="" width="96" align="right">
+<p><img src="euer/public/images/logo.png" alt="" width="96"></p>
 
 # EÜR
 
