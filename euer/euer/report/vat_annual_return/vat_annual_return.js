@@ -1,6 +1,7 @@
-// Period filters: public/js/euer_filters.js (shared by all EÜR reports).
+// Period filters: public/js/euer_filters.js (shared by all EÜR reports). An annual return has no
+// period presets: choose the fiscal year.
 frappe.query_reports["VAT Annual Return"] = {
-	filters: euer.period_filters().concat([
+	filters: euer.period_filters({ with_period: false }).concat([
 		{
 			fieldname: "basis",
 			label: __("Basis", null, "EUER VAT"),
@@ -24,21 +25,7 @@ frappe.query_reports["VAT Annual Return"] = {
 	formatter(value, row, column, data, default_formatter) {
 		value = default_formatter(value, row, column, data);
 		if (!data) return value;
-		if (column.fieldname === "tax" && data.accounts && data.accounts.length && data.tax) {
-			const filters = frappe.query_report.get_filter_values();
-			value = euer.link(
-				value,
-				"General Ledger",
-				{
-					company: filters.company,
-					from_date: filters.from_date,
-					to_date: filters.to_date,
-					account: JSON.stringify(data.accounts),
-					categorize_by: "Categorize by Voucher (Consolidated)",
-				},
-				__("Show postings on the tax accounts", null, "EUER")
-			);
-		}
+		value = euer.vat_cell(value, column, data);
 		if (column.fieldname === "label" && data.level) {
 			value = `<span style="padding-left: ${data.level * 1.5}em">${value}</span>`;
 		}

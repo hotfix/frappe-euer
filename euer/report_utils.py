@@ -148,13 +148,22 @@ def warning_items(warnings: list[dict], currency: str) -> list[str]:
 	return items
 
 
+WARNINGS_COLLAPSE_FROM = 4  # longer lists are folded, the title with the count stays visible
+
+
 def warning_html(warnings: list[dict], currency: str) -> str:
 	if not warnings:
 		return ""
 	title = escape_html(_("Notes ({0})").format(len(warnings)))
+	items = "".join(warning_items(warnings, currency))
+	if len(warnings) >= WARNINGS_COLLAPSE_FROM:
+		return (
+			'<details class="euer-warnings" style="margin-bottom: var(--margin-md)">'
+			f"<summary><b>{title}</b></summary><ul>{items}</ul></details>"
+		)
 	return (
 		'<div class="euer-warnings" style="margin-bottom: var(--margin-md)">'
-		f"<b>{title}</b><ul>{''.join(warning_items(warnings, currency))}</ul></div>"
+		f"<b>{title}</b><ul>{items}</ul></div>"
 	)
 
 
@@ -166,3 +175,20 @@ def intro_html(text: str) -> str:
 def only_values_on(filters) -> bool:
 	"""The desk drops unchecked (falsy) filters, so a missing key means "off"."""
 	return frappe._dict(filters or {}).get("only_values") in (1, "1", True, "true")
+
+
+def alert_html(text: str, items: list[str] | None = None) -> str:
+	"""Prominent orange box above a report table. `items` are already escaped list items."""
+	body = f"<b>{escape_html(text)}</b>"
+	if items:
+		body += f"<ul style='margin-bottom: 0'>{''.join(f'<li>{i}</li>' for i in items)}</ul>"
+	return f'<div class="alert alert-warning euer-alert" style="margin-bottom: var(--margin-md)">{body}</div>'
+
+
+def details_html(summary: str, lines: list[str]) -> str:
+	"""Folded explanation: `summary` stays visible, the escaped `lines` open on a click."""
+	body = "<br>".join(escape_html(line) for line in lines)
+	return (
+		'<details class="text-muted euer-details" style="margin-bottom: var(--margin-md)">'
+		f"<summary>{escape_html(summary)}</summary>{body}</details>"
+	)

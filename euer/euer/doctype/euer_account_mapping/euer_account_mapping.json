@@ -1,6 +1,6 @@
 {
  "actions": [],
- "autoname": "hash",
+ "autoname": "field:account",
  "creation": "2026-11-30 12:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -24,7 +24,6 @@
    "fieldname": "account",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "in_standard_filter": 1,
    "label": "Account",
    "options": "Account",
    "reqd": 1,
@@ -43,11 +42,10 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-01 20:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "EUER",
  "name": "EUER Account Mapping",
- "naming_rule": "Random",
  "owner": "Administrator",
  "permissions": [
   {
@@ -73,11 +71,11 @@
    "role": "Auditor"
   }
  ],
- "sort_field": "creation",
- "sort_order": "DESC",
+ "sort_field": "account",
+ "sort_order": "ASC",
  "states": [],
  "title_field": "account",
  "show_title_field_in_link": 1,
  "search_fields": "account,euer_line",
- "description": "Assigns ledger accounts to the lines of the Anlage EÜR. Unassigned accounts appear as notes in the EÜR report."
+ "description": "Assigns ledger accounts to the lines of the Anlage EÜR. Unassigned accounts appear as notes in the EÜR report. Each account is assigned once per company."
 }

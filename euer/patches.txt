@@ -2,3 +2,4 @@
 
 [post_model_sync]
 euer.patches.add_eust_and_final_payment_tax_accounts
+euer.patches.name_account_mappings_by_account

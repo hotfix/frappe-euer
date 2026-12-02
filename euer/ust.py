@@ -86,6 +86,23 @@ def soll_default() -> bool:
 	return bool(frappe.db.get_single_value("EUER Settings", "soll_versteuerung"))
 
 
+def dauerfrist_enabled() -> bool:
+	return bool(frappe.db.get_single_value("EUER Settings", "dauerfristverlaengerung"))
+
+
+def special_prepayment_of(year: int) -> float:
+	"""Sondervorauszahlung (Kz 39) stored in EUER Settings for a calendar year; 0 without
+	Dauerfristverlaengerung or without an entry for the year."""
+	if not dauerfrist_enabled():
+		return 0.0
+	rows = frappe.get_all(
+		"EUER Special Prepayment",
+		filters={"parent": "EUER Settings", "parenttype": "EUER Settings", "year": int(year)},
+		pluck="amount",
+	)
+	return flt(sum(rows), 2)
+
+
 def build_ust(
 	company: str,
 	from_date,

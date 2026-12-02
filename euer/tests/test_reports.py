@@ -138,8 +138,11 @@ class TestReports(IntegrationTestCase):
 		_, all_rows, message, _, summary, _ = bookings_report(filters(2041))
 		self.assertGreater(len(all_rows), len(rows))
 		self.assertIn("Ausgang", message)
-		self.assertEqual(summary[0]["value"], round(sum(r["amount"] for r in all_rows), 2))
+		# the total of all lines adds income, expenses and VAT: only shown for one line
+		self.assertEqual(summary[0]["datatype"], "Data")
 		self.assertEqual(summary[1]["value"], len(all_rows))
+		_, rows, _, _, summary, _ = bookings_report(filters(2041, euer_line=line15))
+		self.assertEqual(summary[0]["value"], 150)
 
 	def test_vat_ist(self):
 		_, rows, message, _, summary, _ = vat_report(filters(2041, basis="Ist"))

@@ -60,12 +60,6 @@ msgstr "Soll-Versteuerung"
 msgid "Tax Accounts"
 msgstr "Steuerkonten"
 
-msgid "Default basis of the VAT annual return report: invoice/posting date instead of payment date (Ist-Versteuerung)."
-msgstr "Standard-Grundlage der USt-Jahreserklärung: Rechnungs-/Buchungsdatum statt Zahlungsdatum (Ist-Versteuerung)."
-
-msgid "Which tax account holds which kind of VAT. Used by the report VAT Annual Return."
-msgstr "Welches Steuerkonto welche Steuerart enthält. Wird von der USt-Jahreserklärung verwendet."
-
 msgid "Tax account {0} is listed twice"
 msgstr "Steuerkonto {0} ist doppelt eingetragen"
 
@@ -166,9 +160,6 @@ msgstr "Kennzahlen nach Vordruck USt 2 A 2024/2025; bitte mit der WISO-Maske abg
 
 msgid "Ist: only the VAT on own sales counts at payment date; input VAT, EU acquisition, § 13b and import VAT count at the invoice posting date (so input VAT can differ from EÜR line 57)."
 msgstr "Ist: nur die Umsatzsteuer auf eigene Umsätze zählt bei Zahlung; Vorsteuer, innergem. Erwerb, § 13b und Einfuhrumsatzsteuer zählen zum Buchungsdatum der Rechnung (Vorsteuer kann daher von EÜR-Zeile 57 abweichen)."
-
-msgid "Kz 820 Final Payment / Refund"
-msgstr "Kz 820 Abschlusszahlung / Erstattung"
 
 msgid "Vorauszahlungssoll"
 msgstr "Vorauszahlungssoll"
@@ -305,12 +296,6 @@ msgstr "Geschäftsjahr {0} gehört nicht zum Unternehmen {1}."
 msgid "Anlage EÜR on a cash basis: income and expenses count when they are paid, assigned to the form lines via EUER Account Mapping. Transfer the amounts to the lines of the Anlage EÜR (e.g. in WISO or ELSTER). Click an amount to see its bookings. Payments not allocated to an invoice are not counted (see notes)."
 msgstr "Anlage EÜR nach dem Zufluss-/Abflussprinzip: Einnahmen und Ausgaben zählen bei Zahlung und werden über die EÜR-Kontenzuordnung den Formularzeilen zugeordnet. Die Beträge in die Zeilen der Anlage EÜR übertragen (z. B. in WISO oder ELSTER). Ein Klick auf einen Betrag zeigt die Buchungen. Zahlungen ohne zugeordnete Rechnung werden nicht berücksichtigt (siehe Hinweise)."
 
-msgid "Bookings behind the amounts of the EÜR report (cash basis): each payment with the invoice it settles and the account. The total below must match the amount of the EÜR line."
-msgstr "Buchungen hinter den Beträgen der EÜR (Zufluss-/Abflussprinzip): jede Zahlung mit der beglichenen Rechnung und dem Konto. Die Summe oben muss dem Betrag der EÜR-Zeile entsprechen."
-
-msgid "Figures for the annual VAT return (USt-Jahreserklärung): transfer each Kennzahl to the form (WISO / ELSTER). Click a tax amount to see the postings on its tax accounts."
-msgstr "Werte für die Umsatzsteuer-Jahreserklärung: jede Kennzahl in das Formular übertragen (WISO / ELSTER). Ein Klick auf einen Steuerbetrag zeigt die Buchungen auf den Steuerkonten."
-
 msgid "Anlageverzeichnis (Anlage AVEÜR) for the EÜR: book values, additions, depreciation and disposals of the fixed assets per group, taken from the Asset module. Transfer the lines to the Anlage AVEÜR; the AfA sum (Kz 490) must match EÜR line 33."
 msgstr "Anlageverzeichnis (Anlage AVEÜR) zur EÜR: Buchwerte, Zugänge, Abschreibungen und Abgänge des Anlagevermögens je Gruppe aus dem Modul Anlagen. Die Zeilen in die Anlage AVEÜR übertragen; die AfA-Summe (Kz 490) muss EÜR Zeile 33 entsprechen."
 
@@ -326,17 +311,8 @@ msgstr "Sachkonto (kein Gruppenkonto) des Unternehmens. Jedes Konto kann je Unte
 msgid "Line of the Anlage EÜR whose amount this account adds to. Payments on the account count on a cash basis."
 msgstr "Zeile der Anlage EÜR, in die die Beträge dieses Kontos fließen. Es zählen die Zahlungen (Zufluss-/Abflussprinzip)."
 
-msgid "Assigns ledger accounts to the lines of the Anlage EÜR. Unassigned accounts appear as notes in the EÜR report."
-msgstr "Ordnet Sachkonten den Zeilen der Anlage EÜR zu. Nicht zugeordnete Konten erscheinen als Hinweis in der EÜR."
-
-msgid "Settings of the VAT annual return report: basis (Ist/Soll), tax accounts and tax-free income accounts."
-msgstr "Einstellungen für die USt-Jahreserklärung: Grundlage (Ist/Soll), Steuerkonten und steuerfreie Erlöskonten."
-
 msgid "Tax account of the chart of accounts, e.g. 1776 Umsatzsteuer 19 %."
 msgstr "Steuerkonto des Kontenplans, z. B. 1776 Umsatzsteuer 19 %."
-
-msgid "Which kind of VAT the account holds; decides the Kennzahl of the VAT return."
-msgstr "Welche Steuer das Konto enthält; bestimmt die Kennzahl der USt-Erklärung."
 
 msgid "Filled from the account."
 msgstr "Wird aus dem Konto übernommen."
@@ -374,17 +350,95 @@ msgstr "Kz 39 (Sondervorauszahlung) wird nur in der Dezember-Voranmeldung bei Mo
 msgid "Ist: only the VAT on own sales counts at payment date; input VAT, EU acquisition, § 13b and import VAT count at the invoice posting date."
 msgstr "Ist: Nur die Umsatzsteuer auf eigene Verkäufe zählt zum Zahlungsdatum. Vorsteuer, innergemeinschaftlicher Erwerb, § 13b und Einfuhrumsatzsteuer zählen zum Buchungsdatum der Rechnung."
 
-msgid "Figures for the VAT advance return (USt-Voranmeldung): transfer each Kennzahl to ELSTER / WISO. Click a tax amount to see the postings on its tax accounts."
-msgstr "Werte für die Umsatzsteuer-Voranmeldung: jede Kennzahl in ELSTER / WISO übertragen. Ein Klick auf einen Steuerbetrag zeigt die Buchungen auf den Steuerkonten."
-
 msgid "A VAT advance return covers one calendar month or quarter. For this period Kz 39 and Kz 83 are not shown; choose a month or quarter."
 msgstr "Eine Voranmeldung umfasst einen Kalendermonat oder ein Kalendervierteljahr. Für diesen Zeitraum werden Kz 39 und Kz 83 nicht angezeigt; wähle einen Monat oder ein Quartal."
-
-msgid "Kz 83 Advance Payment / Surplus"
-msgstr "Kz 83 Vorauszahlung / Überschuss"
 
 msgid "Sondervorauszahlung (Kz 39)"
 msgstr "Sondervorauszahlung (Kz 39)"
 
-msgid "Deducted only in the December return of monthly filers (with Dauerfristverlängerung)"
-msgstr "Wird nur in der Dezember-Voranmeldung bei Monatsmeldung abgezogen (mit Dauerfristverlängerung)"
+msgid "Default basis of the VAT reports (advance and annual return): invoice/posting date instead of payment date (Ist-Versteuerung)."
+msgstr "Standard-Grundlage der USt-Berichte (Voranmeldung und Jahreserklärung): Rechnungs-/Buchungsdatum statt Zahlungsdatum (Soll-Versteuerung)."
+
+msgid "Which tax account holds which kind of VAT. Used by the reports VAT Advance Return and VAT Annual Return."
+msgstr "Welches Steuerkonto welche Steuerart enthält. Wird von der USt-Voranmeldung und der USt-Jahreserklärung verwendet."
+
+msgid "Kz 820 Final Payment / Refund (-)"
+msgstr "Kz 820 Abschlusszahlung / Erstattung (-)"
+
+msgid "Kz 83 Payable (+) / Refund (-)"
+msgstr "Kz 83 Zahllast (+) / Erstattung (-)"
+
+msgid "Figures for the annual VAT return (USt-Jahreserklärung): transfer each Kennzahl to the form (WISO / ELSTER). Click a tax amount to see the postings behind it."
+msgstr "Werte für die Umsatzsteuer-Jahreserklärung: jede Kennzahl in das Formular (WISO / ELSTER) übertragen. Ein Klick auf einen Steuerbetrag zeigt die zugrunde liegenden Buchungen."
+
+msgid "Figures for the VAT advance return (USt-Voranmeldung): transfer each Kennzahl to ELSTER / WISO. Click a tax amount to see the postings behind it."
+msgstr "Werte für die Umsatzsteuer-Voranmeldung: jede Kennzahl in ELSTER / WISO übertragen. Ein Klick auf einen Steuerbetrag zeigt die zugrunde liegenden Buchungen."
+
+msgid "Assigns ledger accounts to the lines of the Anlage EÜR. Unassigned accounts appear as notes in the EÜR report. Each account is assigned once per company."
+msgstr "Ordnet Sachkonten den Zeilen der Anlage EÜR zu. Nicht zugeordnete Konten erscheinen als Hinweis in der EÜR. Jedes Konto wird je Unternehmen einmal zugeordnet."
+
+msgid "Settings of the VAT reports (advance and annual return): basis (Ist/Soll), Dauerfristverlängerung, tax accounts and tax-free income accounts."
+msgstr "Einstellungen für USt-Voranmeldung und USt-Jahreserklärung: Grundlage (Ist/Soll), Dauerfristverlängerung, Steuerkonten und steuerfreie Erlöskonten."
+
+msgid "Which kind of VAT the account holds; decides the Kennzahl of the VAT return. USt 19 / 7: output VAT (Kz 81 / 86), Vorsteuer: input VAT (Kz 66), EU-Erwerb: EU acquisition (Kz 89 / 93 / 61), 13b: reverse charge (Kz 46/47 / 67), EUSt: import VAT (Kz 62)."
+msgstr "Welche Steuer das Konto enthält; bestimmt die Kennzahl der USt-Erklärung. USt 19 / 7: Umsatzsteuer (Kz 81 / 86), Vorsteuer (Kz 66), EU-Erwerb: innergemeinschaftlicher Erwerb (Kz 89 / 93 / 61), 13b: Leistungsempfänger als Steuerschuldner (Kz 46/47 / 67), EUSt: Einfuhrumsatzsteuer (Kz 62)."
+
+msgid "Empty: the amount of EUER Settings. Deducted only in the December return of monthly filers (with Dauerfristverlängerung)"
+msgstr "Leer: der Betrag aus den EÜR-Einstellungen. Wird nur in der Dezember-Voranmeldung bei Monatsmeldung abgezogen (mit Dauerfristverlängerung)"
+
+msgid "Bookings behind the amounts of the EÜR report (cash basis): each payment with the invoice it settles and the account. With an EÜR line chosen, the total must match the amount of that line."
+msgstr "Buchungen hinter den Beträgen der EÜR (Zufluss-/Abflussprinzip): jede Zahlung mit der Rechnung, die sie ausgleicht, und dem Konto. Ist eine EÜR-Zeile gewählt, entspricht die Summe dem Betrag dieser Zeile."
+
+msgid "Choose an EÜR line"
+msgstr "EÜR-Zeile wählen"
+
+msgid "Line in Form"
+msgstr "Zeile im Vordruck"
+
+msgid "Notes on the calculation"
+msgstr "Hinweise zur Berechnung"
+
+msgid "Show the payments behind this amount"
+msgstr "Zahlungen hinter diesem Betrag anzeigen"
+
+msgid "Ist: click Kz 81 / 86 to see the payments behind them (EÜR lines 15 and 17)."
+msgstr "Ist: Ein Klick auf Kz 81 / 86 zeigt die Zahlungen dahinter (EÜR-Zeilen 15 und 17)."
+
+msgid "Ist: click Kz 177 / 275 to see the payments behind them (EÜR lines 15 and 17)."
+msgstr "Ist: Ein Klick auf Kz 177 / 275 zeigt die Zahlungen dahinter (EÜR-Zeilen 15 und 17)."
+
+msgid "Payments without invoice ({0}) are not counted in Kz 81 / 86:"
+msgstr "Zahlungen ohne Rechnung ({0}) sind in Kz 81 / 86 nicht enthalten:"
+
+msgid "Payments without invoice ({0}) are not counted in the VAT on sales:"
+msgstr "Zahlungen ohne Rechnung ({0}) sind in der Umsatzsteuer auf Verkäufe nicht enthalten:"
+
+msgid "Dauerfristverlängerung is set, but EUER Settings has no Sondervorauszahlung for {0}: Kz 39 stays empty."
+msgstr "Dauerfristverlängerung ist eingestellt, aber in den EÜR-Einstellungen fehlt die Sondervorauszahlung für {0}: Kz 39 bleibt leer."
+
+msgid "Sondervorauszahlung {0} taken from EUER Settings."
+msgstr "Sondervorauszahlung {0} aus den EÜR-Einstellungen übernommen."
+
+msgid "An annual return covers one calendar year. For this period the figures are not an annual return and the Kz 820 card is blank; choose a fiscal year."
+msgstr "Eine Jahreserklärung umfasst ein Kalenderjahr. Für diesen Zeitraum sind die Werte keine Jahreserklärung und die Karte Kz 820 bleibt leer; wähle ein Geschäftsjahr."
+
+msgid "Year {0} is listed twice"
+msgstr "Jahr {0} ist doppelt eingetragen"
+
+msgid "Please select an account"
+msgstr "Bitte ein Konto wählen"
+
+msgid "EUER Special Prepayment"
+msgstr "EÜR-Sondervorauszahlung"
+
+msgid "Calendar year of the December return that deducts the amount."
+msgstr "Kalenderjahr der Dezember-Voranmeldung, die den Betrag abzieht."
+
+msgid "Kz 39: the amount paid as Sondervorauszahlung for this year."
+msgstr "Kz 39: der für dieses Jahr gezahlte Betrag der Sondervorauszahlung."
+
+msgid "Monthly filer with Dauerfristverlängerung: the Sondervorauszahlung (Kz 39) is deducted in the December return."
+msgstr "Monatsmelder mit Dauerfristverlängerung: Die Sondervorauszahlung (Kz 39) wird in der Dezember-Voranmeldung abgezogen."
+
+msgid "Sondervorauszahlung per year. The VAT Advance Return for December takes the amount of its year as Kz 39."
+msgstr "Sondervorauszahlung je Jahr. Die USt-Voranmeldung für Dezember übernimmt den Betrag ihres Jahres als Kz 39."

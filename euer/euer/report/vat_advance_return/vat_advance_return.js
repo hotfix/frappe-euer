@@ -4,7 +4,7 @@ frappe.provide("euer");
 
 euer.ustva_default_period = function (report) {
 	// keep dates passed in (drill-down, saved URL)
-	if (new URLSearchParams(window.location.search).has("from_date")) return;
+	if (euer._keep || new URLSearchParams(window.location.search).has("from_date")) return;
 	const today = frappe.datetime.str_to_obj(frappe.datetime.get_today());
 	const first = new Date(today.getFullYear(), today.getMonth() - 1, 1);
 	const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
@@ -33,8 +33,9 @@ frappe.query_reports["VAT Advance Return"] = {
 			fieldname: "sondervorauszahlung",
 			label: __("Sondervorauszahlung (Kz 39)"),
 			fieldtype: "Currency",
-			default: 0,
-			description: __("Deducted only in the December return of monthly filers (with Dauerfristverlängerung)"),
+			description: __(
+				"Empty: the amount of EUER Settings. Deducted only in the December return of monthly filers (with Dauerfristverlängerung)"
+			),
 		},
 	]),
 	onload(report) {
@@ -43,21 +44,7 @@ frappe.query_reports["VAT Advance Return"] = {
 	formatter(value, row, column, data, default_formatter) {
 		value = default_formatter(value, row, column, data);
 		if (!data) return value;
-		if (column.fieldname === "tax" && data.accounts && data.accounts.length && data.tax) {
-			const filters = frappe.query_report.get_filter_values();
-			value = euer.link(
-				value,
-				"General Ledger",
-				{
-					company: filters.company,
-					from_date: filters.from_date,
-					to_date: filters.to_date,
-					account: JSON.stringify(data.accounts),
-					categorize_by: "Categorize by Voucher (Consolidated)",
-				},
-				__("Show postings on the tax accounts", null, "EUER")
-			);
-		}
+		value = euer.vat_cell(value, column, data);
 		if (column.fieldname === "label" && data.level) {
 			value = `<span style="padding-left: ${data.level * 1.5}em">${value}</span>`;
 		}

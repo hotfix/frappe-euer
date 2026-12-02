@@ -142,7 +142,10 @@ Soll zählt alles zum Rechnungsdatum. Die Basis steht oben im Bericht und in der
 
 **Sondervorauszahlung (Kz 39):** Die Sondervorauszahlung (1/11 der Vorjahres-Vorauszahlungen) gibt es nur
 bei **Monatsmeldung mit Dauerfristverlängerung**. Du verrechnest sie mit der Dezember-Voranmeldung. Gib den
-Betrag im Filter **Sondervorauszahlung (Kz 39)** ein.
+Betrag im Filter **Sondervorauszahlung (Kz 39)** ein, oder hinterlege ihn einmal in den
+**EÜR-Einstellungen**: Häkchen **Dauerfristverlängerung** setzen und in der Tabelle **Sondervorauszahlungen**
+das Jahr und den Betrag eintragen. Ist der Filter leer, übernimmt die Dezember-Voranmeldung den Betrag ihres
+Jahres aus den Einstellungen. Ein im Filter eingetragener Wert hat Vorrang.
 
 - Die App zieht ihn nur ab, wenn der Zeitraum der **Kalendermonat Dezember** ist. In allen anderen
   Zeiträumen, auch im IV. Quartal, steht Kz 39 auf 0. Der Filterwert wird dort ignoriert, und ein Hinweis
@@ -151,8 +154,8 @@ Betrag im Filter **Sondervorauszahlung (Kz 39)** ein.
   Betrag in Kz 39 als **positive Zahl** ein.
 - Kz 83 ist der verbleibende Betrag (Umsatzsteuer minus Vorsteuer) abzüglich Kz 39. Ein negativer Wert ist
   ein Überschuss zu deinen Gunsten. ELSTER rundet Kz 83 selbst.
-- Der Wert bleibt im Filter stehen, wenn du den Zeitraum wechselst. Setze ihn nach der Dezember-Meldung
-  wieder auf 0.
+- Ein im Filter eingetragener Wert bleibt stehen, wenn du den Zeitraum wechselst. Lösche ihn nach der
+  Dezember-Meldung wieder. Der Wert aus den Einstellungen gilt nur für das Jahr, in dem er eingetragen ist.
 
 **Bemessungsgrundlagen und Cent:** Der Bericht zeigt alle Beträge mit Cent. ELSTER erwartet die
 Bemessungsgrundlagen der Kz 41 bis 89 in **vollen Euro** und schneidet die Cent ab. Die Steuer zu Kz 81 und
@@ -162,8 +165,11 @@ Bericht ab. Das ist normal. Der Bericht weist darauf hin.
 **Warnungen:**
 
 - Wählst du einen Zeitraum, der kein Kalendermonat und kein Kalendervierteljahr ist (zum Beispiel das ganze
-  Jahr oder 15.01. bis 14.02.), erscheint eine fett gedruckte Warnung. Kz 39 und Kz 83 bleiben dann leer.
-  Wähle einen Monat oder ein Quartal.
+  Jahr oder 15.01. bis 14.02.), erscheint eine orange Warnung über der Tabelle. Kz 39 und Kz 83 bleiben dann
+  leer, und die Karte Kz 83 zeigt „-“ statt einer Null. Wähle einen Monat oder ein Quartal.
+- Bei Ist-Versteuerung zählen Zahlungen ohne zugeordnete Rechnung nicht in Kz 81 und 86. Sie stehen als
+  Warnung über der Tabelle und in der Karte Hinweise.
+- Bei Ist-Versteuerung führt ein Klick auf Kz 81 oder 86 zu den Buchungen (EÜR-Zeilen 15 und 17).
 - Die Hinweise zu nicht zugeordneten Erlösen und Steuerkonten ohne Art sind dieselben wie in der
   USt-Jahreserklärung.
 

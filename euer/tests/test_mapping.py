@@ -138,6 +138,20 @@ class TestMapping(IntegrationTestCase):
 			)
 			self.assertRaises(frappe.ValidationError, doc.insert)
 
+	def test_mapping_is_named_by_account(self):
+		acc = account("8400")
+		self.assertEqual(frappe.db.get_value("EUER Account Mapping", acc, "company"), COMPANY)
+
+	def test_patch_renames_hash_names(self):
+		from euer.patches.name_account_mappings_by_account import execute
+
+		acc = account("8400")
+		# an entry from before the rename: random name, same account
+		frappe.db.set_value("EUER Account Mapping", acc, "name", "hash12345x", update_modified=False)
+		execute()
+		self.assertTrue(frappe.db.exists("EUER Account Mapping", acc))
+		self.assertFalse(frappe.db.exists("EUER Account Mapping", "hash12345x"))
+
 	def test_unique_index_exists(self):
 		rows = frappe.db.sql(
 			"select CONSTRAINT_NAME from information_schema.TABLE_CONSTRAINTS "

@@ -2,9 +2,9 @@ import frappe
 from frappe import _
 from frappe.utils import add_months, escape_html, flt, formatdate, get_last_day, getdate
 
-from euer.euer.report.vat_annual_return.vat_annual_return import warnings
-from euer.report_utils import intro_html, resolve_period
-from euer.ust import build_ust, soll_default, ustva_rows
+from euer.euer.report.vat_annual_return.vat_annual_return import bookings_of, payment_items, warnings
+from euer.report_utils import alert_html, details_html, intro_html, resolve_period
+from euer.ust import build_ust, dauerfrist_enabled, soll_default, special_prepayment_of, ustva_rows
 
 
 def execute(filters=None):
@@ -16,12 +16,26 @@ def execute(filters=None):
 	last = is_last_period(from_date, to_date)
 	valid = is_ustva_period(from_date, to_date)
 	sv = flt(filters.sondervorauszahlung)
+	sv_source = "filter" if sv else None
+	if not sv and last and valid:
+		# not typed: the amount stored in EUER Settings for the year
+		sv = special_prepayment_of(getdate(to_date).year)
+		sv_source = "settings" if sv else None
 	rows = [
-		{**r, "currency": currency, "accounts": tax_accounts_of(r, res, soll)}
+		{
+			**r,
+			"currency": currency,
+			"accounts": tax_accounts_of(r, res, soll),
+			**bookings_of(r, soll, KZ_SALES),
+		}
 		for r in ustva_rows(res, sv, last_period=last, valid_period=valid)
 	]
-	message = get_message(res, soll, currency, from_date, to_date, last, sv, valid)
-	return get_columns(), rows, message, None, get_summary(rows, res, currency), True
+	payments = payment_items(company, from_date, to_date, currency, soll)
+	message = get_message(res, soll, currency, from_date, to_date, last, sv, valid, payments, sv_source)
+	return get_columns(), rows, message, None, get_summary(rows, res, currency, valid, len(payments)), True
+
+
+KZ_SALES = ("81", "86")
 
 
 # UStVA Kennzahl -> tax kinds, for the link from a tax amount to the General Ledger of its tax accounts
@@ -66,45 +80,68 @@ def is_ustva_period(from_date, to_date) -> bool:
 	return from_date.month in (1, 4, 7, 10) and to_date == getdate(get_last_day(add_months(from_date, 2)))
 
 
-def get_message(res, soll, currency, from_date, to_date, last, sv, valid=True) -> str:
+def get_message(
+	res, soll, currency, from_date, to_date, last, sv, valid=True, payments=(), sv_source=None
+) -> str:
 	basis = _("Soll (invoice date)") if soll else _("Ist (payment date)")
-	notes = [
-		_("Basis: {0}").format(basis),
-		_("Period: {0} to {1}").format(formatdate(from_date), formatdate(to_date)),
+	details = [
 		_(
 			"ELSTER takes the tax bases of Kz 41 to 89 in full euros (cents are cut off) and computes "
 			"the tax of Kz 81 and 86 itself; small cent differences to the tax shown here are normal."
 		),
 	]
-	if sv and last and valid:
-		notes.append(_("Enter the Sondervorauszahlung in ELSTER as a positive amount in Kz 39."))
-	if sv and not last:
-		notes.append(
-			_(
-				"Kz 39 (Sondervorauszahlung) is only deducted in the December return of monthly filers; "
-				"the value is ignored for this period."
-			)
-		)
 	if not soll:
-		notes.append(
+		details.append(
 			_(
 				"Ist: only the VAT on own sales counts at payment date; input VAT, EU acquisition, § 13b "
 				"and import VAT count at the invoice posting date."
 			)
 		)
-	html = intro_html(
+		details.append(_("Ist: click Kz 81 / 86 to see the payments behind them (EÜR lines 15 and 17)."))
+	html = ""
+	# what needs attention comes first
+	if not valid:
+		html += alert_html(
+			_(
+				"A VAT advance return covers one calendar month or quarter. For this period Kz 39 and "
+				"Kz 83 are not shown; choose a month or quarter."
+			)
+		)
+	if sv and not last and valid:
+		html += alert_html(
+			_(
+				"Kz 39 (Sondervorauszahlung) is only deducted in the December return of monthly filers; "
+				"the value is ignored for this period."
+			)
+		)
+	if last and valid and not sv and dauerfrist_enabled():
+		html += alert_html(
+			_(
+				"Dauerfristverlängerung is set, but EUER Settings has no Sondervorauszahlung for {0}: "
+				"Kz 39 stays empty."
+			).format(getdate(to_date).year)
+		)
+	if payments:
+		html += alert_html(
+			_("Payments without invoice ({0}) are not counted in Kz 81 / 86:").format(len(payments)),
+			list(payments),
+		)
+	html += intro_html(
 		_(
 			"Figures for the VAT advance return (USt-Voranmeldung): transfer each Kennzahl to ELSTER / "
-			"WISO. Click a tax amount to see the postings on its tax accounts."
+			"WISO. Click a tax amount to see the postings behind it."
 		)
 	)
-	html += "<br>".join(escape_html(n) for n in notes)
-	if not valid:
-		warning = _(
-			"A VAT advance return covers one calendar month or quarter. For this period Kz 39 and "
-			"Kz 83 are not shown; choose a month or quarter."
-		)
-		html += f"<p><b>{escape_html(warning)}</b></p>"
+	html += intro_html(
+		_("Basis: {0}").format(basis)
+		+ " | "
+		+ _("Period: {0} to {1}").format(formatdate(from_date), formatdate(to_date))
+	)
+	if sv and last and valid:
+		if sv_source == "settings":
+			details.append(_("Sondervorauszahlung {0} taken from EUER Settings.").format(flt(sv, 2)))
+		details.append(_("Enter the Sondervorauszahlung in ELSTER as a positive amount in Kz 39."))
+	html += details_html(_("Notes on the calculation"), details)
 	items = warnings(res, currency)
 	if items:
 		title = escape_html(_("Notes ({0})").format(len(items)))
@@ -112,17 +149,23 @@ def get_message(res, soll, currency, from_date, to_date, last, sv, valid=True) -
 	return html
 
 
-def get_summary(rows, res, currency):
+def get_summary(rows, res, currency, valid=True, payments=0):
 	final = next(r["tax"] for r in rows if r["kennzahl"] == "83") or 0
-	count = len(res.unclassified) + len(res.unknown_tax_accounts)
-	return [
-		{
-			"label": _("Kz 83 Advance Payment / Surplus"),
+	count = len(res.unclassified) + len(res.unknown_tax_accounts) + payments
+	label = _("Kz 83 Payable (+) / Refund (-)")
+	if valid:
+		card = {
+			"label": label,
 			"value": final,
 			"datatype": "Currency",
 			"currency": currency,
 			"indicator": "Red" if final > 0 else "Green",
-		},
+		}
+	else:
+		# a real-looking 0 would read as "nothing to pay"
+		card = {"label": label, "value": "-", "datatype": "Data", "indicator": "Orange"}
+	return [
+		card,
 		{
 			"label": _("Notes", context="EUER"),
 			"value": count,
@@ -134,14 +177,14 @@ def get_summary(rows, res, currency):
 
 def get_columns():
 	return [
-		{"fieldname": "kennzahl", "label": _("Kennzahl"), "fieldtype": "Data", "width": 80},
-		{"fieldname": "label", "label": _("Description"), "fieldtype": "Data", "width": 520},
+		{"fieldname": "kennzahl", "label": _("Kennzahl"), "fieldtype": "Data", "width": 100},
+		{"fieldname": "label", "label": _("Description"), "fieldtype": "Data", "width": 680},
 		{
 			"fieldname": "base",
 			"label": _("Tax Base"),
 			"fieldtype": "Currency",
 			"options": "currency",
-			"width": 140,
+			"width": 160,
 		},
 		{"fieldname": "tax", "label": _("Tax"), "fieldtype": "Currency", "options": "currency", "width": 140},
 		{

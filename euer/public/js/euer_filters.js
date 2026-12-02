@@ -156,7 +156,36 @@ euer.period_filters = function ({ with_period = true } = {}) {
 	return filters;
 };
 
+// Dates passed in by the URL or a drill-down must survive the load: while they are guarded, the
+// programmatic changes of Fiscal Year / Period do not move From/To.
+euer._read_url_dates = function () {
+	const params = new URLSearchParams(window.location.search);
+	const route = frappe.route_options || {};
+	const from = params.get("from_date") || route.from_date;
+	const to = params.get("to_date") || route.to_date;
+	return from && to ? [from, to] : null;
+};
+
+euer._guard_url_dates = function (report) {
+	const keep = euer._read_url_dates();
+	euer._keep = keep;
+	if (!keep) return;
+	const restore = () => {
+		if (!euer._keep) return;
+		const [from, to] = euer._keep;
+		if (report.get_filter_value("from_date") !== from || report.get_filter_value("to_date") !== to) {
+			report.set_filter_value({ from_date: from, to_date: to });
+		}
+	};
+	setTimeout(restore, 400);
+	setTimeout(() => {
+		restore();
+		euer._keep = null;
+	}, 1500);
+};
+
 euer.set_dates = function (report, [from, to]) {
+	if (euer._keep) return;
 	if (report.get_filter_value("from_date") === from && report.get_filter_value("to_date") === to) {
 		report.refresh();
 		return;
@@ -209,6 +238,7 @@ euer.load_fiscal_years = function (report, reset = false) {
 };
 
 euer.onload = function (report) {
+	euer._guard_url_dates(report);
 	return euer.load_fiscal_years(report);
 };
 
@@ -218,4 +248,39 @@ euer.link = function (value, route, params, title) {
 	return `<a href="/desk/query-report/${encodeURIComponent(route)}?${query}" title="${frappe.utils.escape_html(
 		title
 	)}">${value}</a>`;
+};
+
+// Cell of the VAT reports: a tax amount links to the General Ledger of its tax accounts, an output-VAT
+// row under Ist to the bookings of the EÜR lines behind it.
+euer.vat_cell = function (value, column, data) {
+	const filters = frappe.query_report.get_filter_values();
+	if (column.fieldname === "tax" && data.accounts && data.accounts.length && data.tax) {
+		return euer.link(
+			value,
+			"General Ledger",
+			{
+				company: filters.company,
+				from_date: filters.from_date,
+				to_date: filters.to_date,
+				account: JSON.stringify(data.accounts),
+				categorize_by: "Categorize by Voucher (Consolidated)",
+			},
+			__("Show postings on the tax accounts", null, "EUER")
+		);
+	}
+	const line = column.fieldname === "tax" ? data.tax_line : column.fieldname === "base" ? data.base_line : null;
+	if (line && data[column.fieldname]) {
+		return euer.link(
+			value,
+			"EUER Bookings",
+			{
+				company: filters.company,
+				from_date: filters.from_date,
+				to_date: filters.to_date,
+				euer_line: line,
+			},
+			__("Show the payments behind this amount", null, "EUER")
+		);
+	}
+	return value;
 };

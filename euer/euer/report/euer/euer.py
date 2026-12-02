@@ -60,7 +60,7 @@ def execute(filters=None):
 def get_columns(currency):
 	return [
 		{"fieldname": "line_no", "label": _("Form Line"), "fieldtype": "Data", "width": 70},
-		{"fieldname": "label", "label": _("Description"), "fieldtype": "Data", "width": 480},
+		{"fieldname": "label", "label": _("Description"), "fieldtype": "Data", "width": 700},
 		{"fieldname": "kennziffer", "label": _("Kennziffer"), "fieldtype": "Data", "width": 90},
 		{
 			"fieldname": "amount",

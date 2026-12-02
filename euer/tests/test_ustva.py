@@ -186,9 +186,67 @@ class TestUStVA(IntegrationTestCase):
 		kz = by_kz(rows)
 		self.assertEqual((kz["39"][1], kz["83"][1]), (None, None))
 		self.assertIn("one calendar month or quarter", message)
-		self.assertEqual(summary[0]["value"], 0)
+		self.assertIn("alert-warning", message)
+		# a blank card, not a real-looking 0
+		self.assertEqual(summary[0]["value"], "-")
+		self.assertEqual(summary[0]["datatype"], "Data")
+		self.assertEqual(month(5)[4][0]["datatype"], "Currency")
 		self.assertIsNotNone(next(r["tax"] for r in rows if r["label"] == "Verbleibender Betrag"))
 		self.assertNotIn("calendar month or quarter. For", month(5)[2])
+
+	def test_sondervorauszahlung_from_settings(self):
+		settings = frappe.get_single("EUER Settings")
+		try:
+			settings.dauerfristverlaengerung = 1
+			settings.set("special_prepayments", [{"year": Y, "amount": 100}])
+			settings.save(ignore_permissions=True)
+			dec = by_kz(month(12, basis="Ist")[1])
+			self.assertEqual(dec["39"][1], -100)
+			self.assertEqual(dec["83"][1], -52.5)
+			# a typed value wins; other months and quarters ignore the setting
+			self.assertEqual(by_kz(month(12, basis="Ist", sondervorauszahlung=40)[1])["39"][1], -40)
+			self.assertEqual(by_kz(month(11, basis="Ist")[1])["39"][1], 0)
+			self.assertEqual(by_kz(run(f"{Y}-10-01", f"{Y}-12-31", basis="Ist")[1])["39"][1], 0)
+			# no entry for the year: Kz 39 stays empty and the message says so
+			settings.set("special_prepayments", [])
+			settings.save(ignore_permissions=True)
+			message = month(12, basis="Ist")[2]
+			self.assertEqual(by_kz(month(12, basis="Ist")[1])["39"][1], 0)
+			self.assertIn("Dauerfristverl", message)
+			# without Dauerfristverlaengerung the stored amount does not count
+			settings.dauerfristverlaengerung = 0
+			settings.set("special_prepayments", [{"year": Y, "amount": 100}])
+			settings.save(ignore_permissions=True)
+			self.assertEqual(by_kz(month(12, basis="Ist")[1])["39"][1], 0)
+		finally:
+			settings.dauerfristverlaengerung = 0
+			settings.set("special_prepayments", [])
+			settings.save(ignore_permissions=True)
+
+	def test_sales_rows_link_to_bookings_under_ist(self):
+		ist = {r["kennzahl"]: r for r in month(1, basis="Ist")[1] if r["kennzahl"]}
+		self.assertEqual((ist["81"]["base_line"], ist["81"]["tax_line"]), ("15-112", "17-140"))
+		self.assertEqual(ist["86"]["tax_line"], "17-140")
+		self.assertNotIn("tax_line", ist["66"])
+		soll = {r["kennzahl"]: r for r in month(1, basis="Soll")[1] if r["kennzahl"]}
+		self.assertNotIn("tax_line", soll["81"])
+		self.assertTrue(soll["81"]["accounts"])
+		annual = {
+			r["kennzahl"]: r
+			for r in vat_report(
+				{"company": COMPANY, "from_date": f"{Y}-01-01", "to_date": f"{Y}-12-31", "basis": "Ist"}
+			)[1]
+		}
+		self.assertEqual(annual["177"]["tax_line"], "17-140")
+
+	def test_annual_return_outside_year_has_blank_card(self):
+		filters = {"company": COMPANY, "from_date": f"{Y}-01-01", "to_date": f"{Y}-06-30"}
+		_, _, message, _, summary, _ = vat_report(filters)
+		self.assertEqual(summary[0]["value"], "-")
+		self.assertIn("alert-warning", message)
+		_, _, message, _, summary, _ = vat_report({**filters, "to_date": f"{Y}-12-31"})
+		self.assertEqual(summary[0]["datatype"], "Currency")
+		self.assertNotIn("alert-warning", message)
 
 	def test_period_checks(self):
 		self.assertTrue(is_ustva_period(f"{Y}-02-01", f"{Y}-02-28"))

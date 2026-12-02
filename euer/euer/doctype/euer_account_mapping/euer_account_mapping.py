@@ -4,6 +4,18 @@ from frappe.model.document import Document
 
 
 class EUERAccountMapping(Document):
+	def autoname(self):
+		"""The account is the name (readable in lists and links). Account names are unique over all
+		companies; a second mapping of the same account is rejected here, before the name is taken."""
+		if not self.account:
+			frappe.throw(_("Please select an account"))
+		if frappe.db.exists("EUER Account Mapping", {"account": self.account}):
+			frappe.throw(
+				_("Account {0} is already mapped for company {1}").format(self.account, self.company),
+				exc=frappe.DuplicateEntryError,
+			)
+		self.name = self.account
+
 	def validate(self):
 		account = frappe.db.get_value("Account", self.account, ["company", "is_group"], as_dict=True)
 		if account.company != self.company:

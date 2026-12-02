@@ -26,7 +26,7 @@
    "label": "Tax Kind",
    "options": "USt 19\nUSt 7\nVorsteuer 19\nVorsteuer 7\nEU-Erwerb USt 19\nEU-Erwerb USt 7\nEU-Erwerb Vorsteuer\n13b USt\n13b Vorsteuer\nEUSt\nUSt-Vorauszahlung\nUSt-Abschlusszahlung",
    "reqd": 1,
-   "description": "Which kind of VAT the account holds; decides the Kennzahl of the VAT return."
+   "description": "Which kind of VAT the account holds; decides the Kennzahl of the VAT return. USt 19 / 7: output VAT (Kz 81 / 86), Vorsteuer: input VAT (Kz 66), EU-Erwerb: EU acquisition (Kz 89 / 93 / 61), 13b: reverse charge (Kz 46/47 / 67), EUSt: import VAT (Kz 62)."
   },
   {
    "fetch_from": "account.company",
@@ -42,7 +42,7 @@
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-12-01 20:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "EUER",
  "name": "EUER Tax Account",

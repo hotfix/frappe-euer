@@ -34,20 +34,26 @@ def execute(filters=None):
 	message = intro_html(
 		_(
 			"Bookings behind the amounts of the EÜR report (cash basis): each payment with the invoice "
-			"it settles and the account. The total below must match the amount of the EÜR line."
+			"it settles and the account. With an EÜR line chosen, the total must match the amount of "
+			"that line."
 		)
 	)
 	if not filters.euer_line:
 		message += warning_html(data["warnings"], currency)
-	summary = [
-		{
-			"label": _("Total"),
-			"value": flt(sum(r["amount"] for r in rows), 2),
-			"datatype": "Currency",
-			"currency": currency,
-		},
-		{"label": _("Bookings", context="EUER"), "value": len(rows), "datatype": "Int"},
-	]
+	summary = [{"label": _("Bookings", context="EUER"), "value": len(rows), "datatype": "Int"}]
+	if filters.euer_line:
+		summary.insert(
+			0,
+			{
+				"label": _("Total"),
+				"value": flt(sum(r["amount"] for r in rows), 2),
+				"datatype": "Currency",
+				"currency": currency,
+			},
+		)
+	else:
+		# income, expenses and VAT lines of all EÜR lines would add up to a meaningless number
+		summary.insert(0, {"label": _("Total"), "value": _("Choose an EÜR line"), "datatype": "Data"})
 	return get_columns(), rows, message, None, summary, True
 
 
@@ -62,7 +68,7 @@ def get_columns():
 			"label": _("Voucher No"),
 			"fieldtype": "Dynamic Link",
 			"options": "voucher_type",
-			"width": 170,
+			"width": 200,
 		},
 		{"fieldname": "against_doctype", "label": _("Invoice Type"), "fieldtype": "Data", "hidden": 1},
 		{
@@ -70,14 +76,14 @@ def get_columns():
 			"label": _("Invoice"),
 			"fieldtype": "Dynamic Link",
 			"options": "against_doctype",
-			"width": 170,
+			"width": 200,
 		},
 		{
 			"fieldname": "account",
 			"label": _("Account"),
 			"fieldtype": "Link",
 			"options": "Account",
-			"width": 220,
+			"width": 280,
 		},
 		{
 			"fieldname": "amount",

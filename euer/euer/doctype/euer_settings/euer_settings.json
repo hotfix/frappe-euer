@@ -5,19 +5,36 @@
  "engine": "InnoDB",
  "field_order": [
   "soll_versteuerung",
+  "dauerfristverlaengerung",
+  "special_prepayments",
   "tax_accounts",
   "income_classes"
  ],
  "fields": [
   {
    "default": "0",
-   "description": "Default basis of the VAT annual return report: invoice/posting date instead of payment date (Ist-Versteuerung).",
+   "description": "Default basis of the VAT reports (advance and annual return): invoice/posting date instead of payment date (Ist-Versteuerung).",
    "fieldname": "soll_versteuerung",
    "fieldtype": "Check",
    "label": "Soll-Versteuerung"
   },
   {
-   "description": "Which tax account holds which kind of VAT. Used by the report VAT Annual Return.",
+   "default": "0",
+   "description": "Monthly filer with Dauerfristverlängerung: the Sondervorauszahlung (Kz 39) is deducted in the December return.",
+   "fieldname": "dauerfristverlaengerung",
+   "fieldtype": "Check",
+   "label": "Dauerfristverlängerung"
+  },
+  {
+   "depends_on": "dauerfristverlaengerung",
+   "description": "Sondervorauszahlung per year. The VAT Advance Return for December takes the amount of its year as Kz 39.",
+   "fieldname": "special_prepayments",
+   "fieldtype": "Table",
+   "label": "Sondervorauszahlungen",
+   "options": "EUER Special Prepayment"
+  },
+  {
+   "description": "Which tax account holds which kind of VAT. Used by the reports VAT Advance Return and VAT Annual Return.",
    "fieldname": "tax_accounts",
    "fieldtype": "Table",
    "label": "Tax Accounts",
@@ -34,7 +51,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-01 20:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "EUER",
  "name": "EUER Settings",
@@ -64,5 +81,5 @@
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "description": "Settings of the VAT annual return report: basis (Ist/Soll), tax accounts and tax-free income accounts."
+ "description": "Settings of the VAT reports (advance and annual return): basis (Ist/Soll), Dauerfristverlängerung, tax accounts and tax-free income accounts."
 }

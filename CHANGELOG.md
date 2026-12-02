@@ -15,6 +15,29 @@ All notable changes to this project are documented here. The format follows
   deducted only in the December return of a monthly filer, warns when the period is no month or quarter, and
   notes that ELSTER takes full euros. The months add up to the annual return. Workspace shortcut, sidebar
   entry, German translation and a chapter in the German guide.
+- EUER Settings: *Dauerfristverlängerung* and a table *Sondervorauszahlungen* (year, amount). The December
+  return takes Kz 39 from it when the filter is empty.
+- USt-Voranmeldung and USt-Jahreserklärung: under Ist a click on the output VAT (Kz 81 / 86, 177 / 275) opens
+  the payments behind it (EUER Bookings, lines 15 and 17); payments without invoice are listed as an orange
+  warning and counted in the Notes card.
+
+### Changed
+
+- USt-Voranmeldung and USt-Jahreserklärung: warnings come first as an orange box, the explanations are folded
+  ("Hinweise zur Berechnung"). Wider columns, card *Kz 83 Zahllast (+) / Erstattung (-)*.
+- USt-Jahreserklärung: no period presets any more (fiscal year only, like AVEÜR).
+- EUER Bookings: the total is shown only with an EÜR line chosen; wider columns. EÜR: wider description column,
+  notes folded from four entries.
+- EUER Account Mapping is named by its account (readable list, form and links) and sorted by account; a patch
+  renames existing entries. The EUER Settings texts name both VAT reports; the tax kind help lists the Kennzahlen.
+- Workspace: workflow hint, comma fixed, USt-Voranmeldung before USt-Jahreserklärung, shorter tile labels.
+
+### Fixed
+
+- USt-Voranmeldung: the Kz 83 card shows "-" with a warning, not a real-looking 0, when the period is no
+  month or quarter (the USt-Jahreserklärung does the same for Kz 820 outside a calendar year).
+- Dates given in the URL (drill-down, saved link) are kept while the report loads instead of jumping to the
+  whole year.
 
 ## [0.1.0] - 2026-12-02
 
