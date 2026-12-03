@@ -244,9 +244,28 @@ class TestUStVA(IntegrationTestCase):
 		_, _, message, _, summary, _ = vat_report(filters)
 		self.assertEqual(summary[0]["value"], "-")
 		self.assertIn("alert-warning", message)
+		rows = vat_report(filters)[1]
+		self.assertIsNone(next(r["tax"] for r in rows if r["kennzahl"] == "820"))
 		_, _, message, _, summary, _ = vat_report({**filters, "to_date": f"{Y}-12-31"})
 		self.assertEqual(summary[0]["datatype"], "Currency")
 		self.assertNotIn("alert-warning", message)
+
+	def test_payment_alert_only_for_customer_payments(self):
+		from euer.euer.report.vat_annual_return.vat_annual_return import payment_items
+
+		year = 2048
+		args = (COMPANY, f"{year}-01-01", f"{year}-12-31", "EUR")
+		payment("Supplier", f"{year}-03-01", 50, [])  # advance to a supplier: no output VAT
+		self.assertEqual(payment_items(*args, False), [])
+		payment("Customer", f"{year}-04-01", 70, [])  # customer payment without invoice
+		items = payment_items(*args, False)
+		self.assertEqual(len(items), 1)
+		self.assertEqual(payment_items(*args, True), [])  # Soll: payments do not matter
+		kwargs = {"company": COMPANY, "from_date": f"{year}-04-01", "to_date": f"{year}-04-30"}
+		_, _, message, _, summary, _ = ustva_report(kwargs)
+		self.assertIn("alert-warning", message)
+		self.assertEqual(summary[1]["value"], 1)  # the card counts what the alert lists
+		self.assertEqual(summary[1]["indicator"], "Orange")
 
 	def test_period_checks(self):
 		self.assertTrue(is_ustva_period(f"{Y}-02-01", f"{Y}-02-28"))

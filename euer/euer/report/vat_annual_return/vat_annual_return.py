@@ -18,6 +18,11 @@ def execute(filters=None):
 		for r in form_rows(res)
 	]
 	valid = is_whole_year(from_date, to_date)
+	if not valid:
+		# not an annual return: no result row, as in the advance return
+		for r in rows:
+			if r["kennzahl"] == "820":
+				r["tax"] = None
 	payments = payment_items(company, from_date, to_date, currency, soll)
 	message = get_message(res, soll, currency, valid, payments)
 	return get_columns(), rows, message, None, get_summary(rows, res, currency, valid, len(payments)), True
@@ -46,11 +51,18 @@ def is_whole_year(from_date, to_date) -> bool:
 
 
 def payment_items(company, from_date, to_date, currency, soll) -> list[str]:
-	"""Payments without invoice: under Ist they are missing in Kz 81 / 86 (and in the EÜR)."""
+	"""Customer payments without invoice: under Ist they are missing in Kz 81 / 86. Payments to
+	suppliers and payments of purchase invoices do not touch the output VAT and are left out (the
+	EÜR report lists them)."""
 	if soll:
 		return []
 	data = build_euer(company, from_date, to_date)
-	found = [w for w in data["warnings"] if w.get("kind") in ("unallocated", "opening_invoice_payment")]
+	found = [
+		w
+		for w in data["warnings"]
+		if (w.get("kind") == "unallocated" and (w.get("amount") or 0) > 0)
+		or (w.get("kind") == "opening_invoice_payment" and w.get("against_doctype") == "Sales Invoice")
+	]
 	return [i.removeprefix("<li>").removesuffix("</li>") for i in warning_items(found, currency)]
 
 
@@ -141,7 +153,7 @@ def get_message(res, soll, currency, valid=True, payments=()) -> str:
 
 
 def get_summary(rows, res, currency, valid=True, payments=0):
-	final = next(r["tax"] for r in rows if r["kennzahl"] == "820")
+	final = next(r["tax"] for r in rows if r["kennzahl"] == "820") or 0
 	count = len(res.unclassified) + len(res.unknown_tax_accounts) + payments
 	if valid:
 		card = {

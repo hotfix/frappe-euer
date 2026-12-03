@@ -4,7 +4,7 @@ frappe.provide("euer");
 
 euer.ustva_default_period = function (report) {
 	// keep dates passed in (drill-down, saved URL)
-	if (euer._keep || new URLSearchParams(window.location.search).has("from_date")) return;
+	if (euer._url_dates) return;
 	const today = frappe.datetime.str_to_obj(frappe.datetime.get_today());
 	const first = new Date(today.getFullYear(), today.getMonth() - 1, 1);
 	const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
@@ -12,6 +12,8 @@ euer.ustva_default_period = function (report) {
 	const fy = euer.fy_of_date(euer._iso(first));
 	if (fy) report.get_filter("fiscal_year").set_input(fy);
 	report.get_filter("period").set_input(period);
+	// set here, not by the user: their change events must not move the dates again
+	euer._state = { loaded: true, fiscal_year: fy || "", period };
 	report.get_filter("from_date").set_input(euer._iso(first));
 	report.get_filter("to_date").set_input(euer._iso(last));
 	report.refresh();

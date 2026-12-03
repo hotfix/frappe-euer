@@ -34,6 +34,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- USt-Voranmeldung and USt-Jahreserklärung no longer render as a collapsible tree (no Set Level button).
 - USt-Voranmeldung: the Kz 83 card shows "-" with a warning, not a real-looking 0, when the period is no
   month or quarter (the USt-Jahreserklärung does the same for Kz 820 outside a calendar year).
 - Dates given in the URL (drill-down, saved link) are kept while the report loads instead of jumping to the

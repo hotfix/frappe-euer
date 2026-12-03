@@ -9,9 +9,10 @@ class EUERAccountMapping(Document):
 		companies; a second mapping of the same account is rejected here, before the name is taken."""
 		if not self.account:
 			frappe.throw(_("Please select an account"))
-		if frappe.db.exists("EUER Account Mapping", {"account": self.account}):
+		company = frappe.db.get_value("EUER Account Mapping", {"account": self.account}, "company")
+		if company:
 			frappe.throw(
-				_("Account {0} is already mapped for company {1}").format(self.account, self.company),
+				_("Account {0} is already mapped for company {1}").format(self.account, company),
 				exc=frappe.DuplicateEntryError,
 			)
 		self.name = self.account

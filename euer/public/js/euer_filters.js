@@ -107,6 +107,7 @@ euer.period_filters = function ({ with_period = true } = {}) {
 			options: [""],
 			description: __("Sets From Date and To Date to the fiscal year.", null, "EUER"),
 			on_change(report) {
+				if (!euer._user_changed(report, "fiscal_year")) return;
 				const fy = report.get_filter_value("fiscal_year");
 				if (!fy || !euer._fy[fy]) return;
 				const period = report.get_filter_value("period", false);
@@ -123,6 +124,7 @@ euer.period_filters = function ({ with_period = true } = {}) {
 			default: "Year",
 			description: __("Whole year, quarter or month of the selected fiscal year.", null, "EUER"),
 			on_change(report) {
+				if (!euer._user_changed(report, "period")) return;
 				const period = report.get_filter_value("period");
 				if (!period) return;
 				let fy = report.get_filter_value("fiscal_year");
@@ -156,8 +158,7 @@ euer.period_filters = function ({ with_period = true } = {}) {
 	return filters;
 };
 
-// Dates passed in by the URL or a drill-down must survive the load: while they are guarded, the
-// programmatic changes of Fiscal Year / Period do not move From/To.
+// Dates passed in by the URL or a drill-down (read once per load, before any filter event).
 euer._read_url_dates = function () {
 	const params = new URLSearchParams(window.location.search);
 	const route = frappe.route_options || {};
@@ -166,26 +167,19 @@ euer._read_url_dates = function () {
 	return from && to ? [from, to] : null;
 };
 
-euer._guard_url_dates = function (report) {
-	const keep = euer._read_url_dates();
-	euer._keep = keep;
-	if (!keep) return;
-	const restore = () => {
-		if (!euer._keep) return;
-		const [from, to] = euer._keep;
-		if (report.get_filter_value("from_date") !== from || report.get_filter_value("to_date") !== to) {
-			report.set_filter_value({ from_date: from, to_date: to });
-		}
-	};
-	setTimeout(restore, 400);
-	setTimeout(() => {
-		restore();
-		euer._keep = null;
-	}, 1500);
+// Fiscal Year and Period change From/To only when the user changes them. Their change events during
+// the load (default values, values set by load_fiscal_years) are ignored: until the load has finished
+// no event counts, and afterwards only a value that differs from the last one seen does.
+euer._state = { loaded: false, fiscal_year: null, period: null };
+
+euer._user_changed = function (report, key) {
+	const value = report.get_filter_value(key, false) || "";
+	if (!euer._state.loaded || euer._state[key] === value) return false;
+	euer._state[key] = value;
+	return true;
 };
 
 euer.set_dates = function (report, [from, to]) {
-	if (euer._keep) return;
 	if (report.get_filter_value("from_date") === from && report.get_filter_value("to_date") === to) {
 		report.refresh();
 		return;
@@ -198,6 +192,9 @@ euer.load_fiscal_years = function (report, reset = false) {
 	const company = report.get_filter_value("company");
 	const field = report.get_filter("fiscal_year");
 	if (!company || !field) return Promise.resolve();
+	// dates from outside count only on the first load, not after a change of the company
+	const url_dates = reset ? null : euer._url_dates;
+	euer._state.loaded = false;
 	return frappe
 		.call({ method: "euer.report_utils.get_fiscal_years", args: { company } })
 		.then(({ message }) => {
@@ -206,15 +203,18 @@ euer.load_fiscal_years = function (report, reset = false) {
 			const current = field.get_value();
 			field.df.options = [""].concat(Object.keys(euer._fy));
 			field.set_options ? field.set_options() : field.refresh();
+			if (url_dates) {
+				report.get_filter("from_date").set_input(url_dates[0]);
+				report.get_filter("to_date").set_input(url_dates[1]);
+			}
 			const from = report.get_filter_value("from_date");
 			const to = report.get_filter_value("to_date");
-			const params = new URLSearchParams(window.location.search);
 			let fy;
-			if (!reset && current && euer._fy[current]) fy = current;
-			else if (!reset && params.has("from_date")) fy = euer.fy_of_date(from);
+			if (url_dates) fy = euer.fy_of_date(from);
+			else if (!reset && current && euer._fy[current]) fy = current;
 			else fy = message.default;
 			field.set_input(fy || "");
-			if (fy && euer._fy[fy] && (reset || !params.has("from_date"))) {
+			if (fy && euer._fy[fy] && !url_dates) {
 				const period = report.get_filter_value("period", false);
 				const [pf, pt] = euer.period_range(period || "Year", fy);
 				report.get_filter("from_date").set_input(pf);
@@ -234,11 +234,16 @@ euer.load_fiscal_years = function (report, reset = false) {
 					period.set_input(match || "");
 				}
 			}
+			euer._state = {
+				loaded: true,
+				fiscal_year: field.get_value() || "",
+				period: report.get_filter_value("period", false) || "",
+			};
 		});
 };
 
 euer.onload = function (report) {
-	euer._guard_url_dates(report);
+	euer._url_dates = euer._read_url_dates();
 	return euer.load_fiscal_years(report);
 };
 
