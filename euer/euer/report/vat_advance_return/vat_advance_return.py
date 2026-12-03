@@ -19,7 +19,7 @@ def execute(filters=None):
 	sv_source = "filter" if sv else None
 	if not sv and last and valid:
 		# not typed: the amount stored in EUER Settings for the year
-		sv = special_prepayment_of(getdate(to_date).year)
+		sv = special_prepayment_of(company, getdate(to_date).year)
 		sv_source = "settings" if sv else None
 	rows = [
 		{

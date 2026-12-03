@@ -10,7 +10,7 @@ from euer.euer.report.vat_annual_return.vat_annual_return import execute as vat_
 from euer.tests.test_engine import acc, bank, discount_account, invoice, journal, payment, setup_masters
 from euer.tests.test_mapping import COMPANY, make_company
 from euer.tests.test_reports import ptax, tax7, tax_account
-from euer.ust import UStResult, ustva_rows
+from euer.ust import UStResult, special_prepayment_of, ustva_rows
 
 Y = 2037
 MONTH_END = {1: 31, 2: 28, 3: 31, 4: 30, 5: 31, 6: 30, 7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31}
@@ -198,7 +198,7 @@ class TestUStVA(IntegrationTestCase):
 		settings = frappe.get_single("EUER Settings")
 		try:
 			settings.dauerfristverlaengerung = 1
-			settings.set("special_prepayments", [{"year": Y, "amount": 100}])
+			settings.set("special_prepayments", [{"company": COMPANY, "year": Y, "amount": 100}])
 			settings.save(ignore_permissions=True)
 			dec = by_kz(month(12, basis="Ist")[1])
 			self.assertEqual(dec["39"][1], -100)
@@ -215,13 +215,43 @@ class TestUStVA(IntegrationTestCase):
 			self.assertIn("Dauerfristverl", message)
 			# without Dauerfristverlaengerung the stored amount does not count
 			settings.dauerfristverlaengerung = 0
-			settings.set("special_prepayments", [{"year": Y, "amount": 100}])
+			settings.set("special_prepayments", [{"company": COMPANY, "year": Y, "amount": 100}])
 			settings.save(ignore_permissions=True)
 			self.assertEqual(by_kz(month(12, basis="Ist")[1])["39"][1], 0)
 		finally:
 			settings.dauerfristverlaengerung = 0
 			settings.set("special_prepayments", [])
 			settings.save(ignore_permissions=True)
+
+	def test_sondervorauszahlung_is_per_company(self):
+		settings = frappe.get_single("EUER Settings")
+		try:
+			settings.dauerfristverlaengerung = 1
+			settings.set("special_prepayments", [{"company": "Other GmbH", "year": Y, "amount": 100}])
+			settings.flags.ignore_links = True
+			settings.save(ignore_permissions=True)
+			self.assertEqual(by_kz(month(12, basis="Ist")[1])["39"][1], 0)
+			self.assertEqual(special_prepayment_of("Other GmbH", Y), 100)
+			self.assertEqual(special_prepayment_of(COMPANY, Y), 0)
+		finally:
+			settings.dauerfristverlaengerung = 0
+			settings.set("special_prepayments", [])
+			settings.save(ignore_permissions=True)
+
+	def test_special_prepayment_validation(self):
+		settings = frappe.get_single("EUER Settings")
+		row = {"company": COMPANY, "year": Y, "amount": 10}
+		for rows in (
+			[row, row],  # same company and year twice
+			[{**row, "amount": -1}],
+			[{**row, "year": 37}],
+		):
+			settings.set("special_prepayments", rows)
+			self.assertRaises(frappe.ValidationError, settings.validate)
+		# the same year for two companies is fine
+		settings.set("special_prepayments", [row, {**row, "company": "Other GmbH"}])
+		settings.validate()
+		settings.set("special_prepayments", [])
 
 	def test_sales_rows_link_to_bookings_under_ist(self):
 		ist = {r["kennzahl"]: r for r in month(1, basis="Ist")[1] if r["kennzahl"]}

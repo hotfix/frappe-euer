@@ -27,7 +27,7 @@
   },
   {
    "depends_on": "dauerfristverlaengerung",
-   "description": "Sondervorauszahlung per year. The VAT Advance Return for December takes the amount of its year as Kz 39.",
+   "description": "Sondervorauszahlung per company and year. The VAT Advance Return for December takes the amount of its year as Kz 39.",
    "fieldname": "special_prepayments",
    "fieldtype": "Table",
    "label": "Sondervorauszahlungen",
