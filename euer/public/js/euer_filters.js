@@ -82,7 +82,11 @@ euer._dates_changed = frappe.utils.debounce(function (report) {
 	}
 	if (Object.keys(values).length) {
 		// set silently: the values only describe From/To, they must not move them
-		for (const [k, v] of Object.entries(values)) report.get_filter(k).set_input(v);
+		// and keep the last-seen state in step, so picking the old value again counts as a change
+		for (const [k, v] of Object.entries(values)) {
+			report.get_filter(k).set_input(v);
+			euer._state[k] = v || "";
+		}
 	}
 	report.refresh();
 }, 300);
